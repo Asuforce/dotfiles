@@ -113,12 +113,6 @@
     "ast_hash": "85a6c9ddcfe986c13b3149de97f6a2be",
     "semantic_hash": "85a6c9ddcfe986c13b3149de97f6a2be"
   },
-  "llm/skills/yomiyasu/scripts/yomiyasu_lint.py": {
-    "mtime": 1790856134.8226447,
-    "seen": 1793087178.6458027,
-    "ast_hash": "202db63abfcf7f415e39ad9ccb8c6b42",
-    "semantic_hash": "202db63abfcf7f415e39ad9ccb8c6b42"
-  },
   "llm/statusline.sh": {
     "mtime": 1793883912.5307024,
     "seen": 1793883947.8458588,
@@ -144,9 +138,9 @@
     "semantic_hash": "34e01af496f0a2009129ee90191ca271"
   },
   "scripts/codex-config.py": {
-    "mtime": 1793883946.500549,
-    "seen": 1793883947.8458722,
-    "ast_hash": "b81e959c4d1a97006895acd8c6c975b9",
+    "mtime": 1795003288.0922863,
+    "seen": 1795003291.6327343,
+    "ast_hash": "4a21011c1687989362dcf9a462d323af",
     "semantic_hash": ""
   },
   "scripts/codex.sh": {
@@ -168,9 +162,9 @@
     "semantic_hash": ""
   },
   "scripts/llm.sh": {
-    "mtime": 1793883946.501549,
-    "seen": 1793883947.8458843,
-    "ast_hash": "1e80ce0fc22d40597301bb6de1b89ffb",
+    "mtime": 1795923186.077692,
+    "seen": 1795923221.7924361,
+    "ast_hash": "93a5c9cc7f715b68d533855e240f549b",
     "semantic_hash": ""
   },
   "scripts/pkg.sh": {
@@ -210,15 +204,15 @@
     "semantic_hash": ""
   },
   "llm/AGENTS.md": {
-    "mtime": 1793883912.5307024,
-    "seen": 1793883947.8459158,
-    "ast_hash": "2c1ac8ec90378e7ef31ff2f4b225ce61",
+    "mtime": 1795923186.0732937,
+    "seen": 1795923221.792452,
+    "ast_hash": "12ce6ff1e44290ffc58c192db74a9ff3",
     "semantic_hash": ""
   },
   "llm/README.md": {
-    "mtime": 1793883946.4624512,
-    "seen": 1793883947.8459184,
-    "ast_hash": "5e8ff659da21dbf270a64635b5478a7c",
+    "mtime": 1795923211.8662384,
+    "seen": 1795923221.7924535,
+    "ast_hash": "3eb567078c8b658a4ca255329a7214bd",
     "semantic_hash": ""
   },
   "llm/pstack-codex.md": {
@@ -257,53 +251,11 @@
     "ast_hash": "6f7c08ab68dc82faf0ae42e941390106",
     "semantic_hash": "6f7c08ab68dc82faf0ae42e941390106"
   },
-  "llm/skills/i-have-adhd/SKILL.md": {
-    "mtime": 1791204780.0202198,
-    "seen": 1793087178.6458933,
-    "ast_hash": "a93ffd3f34e7fa8e9ec5fed3979a08fe",
-    "semantic_hash": "a93ffd3f34e7fa8e9ec5fed3979a08fe"
-  },
   "llm/skills/show-me/SKILL.md": {
     "mtime": 1790767531.638212,
     "seen": 1793087178.6458962,
     "ast_hash": "ec858b809a89f99ccbacf8c8622d5e9b",
     "semantic_hash": "ec858b809a89f99ccbacf8c8622d5e9b"
-  },
-  "llm/skills/yomiyasu/SKILL.md": {
-    "mtime": 1790856134.8206449,
-    "seen": 1793087178.645899,
-    "ast_hash": "dca245fe78ba61659919ae7c05e6cb4b",
-    "semantic_hash": "dca245fe78ba61659919ae7c05e6cb4b"
-  },
-  "llm/skills/yomiyasu/references/domains/business.md": {
-    "mtime": 1790856134.8214293,
-    "seen": 1793087178.645902,
-    "ast_hash": "9da87887b298c540ccb943aa7df78c93",
-    "semantic_hash": "9da87887b298c540ccb943aa7df78c93"
-  },
-  "llm/skills/yomiyasu/references/domains/essay.md": {
-    "mtime": 1790856134.82173,
-    "seen": 1793087178.6459048,
-    "ast_hash": "1bdfe5746fa370dfa2f957d6839c6e67",
-    "semantic_hash": "1bdfe5746fa370dfa2f957d6839c6e67"
-  },
-  "llm/skills/yomiyasu/references/domains/tech.md": {
-    "mtime": 1790856134.82173,
-    "seen": 1793087178.6459076,
-    "ast_hash": "e26958d33c24e64729782c25b0ac3cfc",
-    "semantic_hash": "e26958d33c24e64729782c25b0ac3cfc"
-  },
-  "llm/skills/yomiyasu/references/gemini-syntax.md": {
-    "mtime": 1790856134.82173,
-    "seen": 1793087178.6459105,
-    "ast_hash": "320eb91bb50c2564c7df9aaeb8da3221",
-    "semantic_hash": "320eb91bb50c2564c7df9aaeb8da3221"
-  },
-  "llm/skills/yomiyasu/references/slop-catalog.md": {
-    "mtime": 1790856134.82173,
-    "seen": 1793087178.6459138,
-    "ast_hash": "65142da0bd4c249caf8f2c14d2490928",
-    "semantic_hash": "65142da0bd4c249caf8f2c14d2490928"
   },
   "config/home-server/clawd.png": {
     "mtime": 1790921131.9570067,
@@ -316,12 +268,6 @@
     "seen": 1793087178.6459198,
     "ast_hash": "a233e26e56eaf8e409822c632519894c",
     "semantic_hash": "a233e26e56eaf8e409822c632519894c"
-  },
-  "llm/skills/emil-design-eng/SKILL.md": {
-    "mtime": 1793883912.5460951,
-    "seen": 1793883947.845943,
-    "ast_hash": "e79e182b799cd2a0fb5e884f07c9fe33",
-    "semantic_hash": ""
   },
   "scripts/mcp-gdrive-auth.mjs": {
     "mtime": 1793883946.501549,
@@ -336,15 +282,393 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1793883912.5279636,
-    "seen": 1793883947.8459067,
-    "ast_hash": "714ddeb8a516f1aba75c233981f0f38b",
+    "mtime": 1795923186.0732937,
+    "seen": 1795923221.792448,
+    "ast_hash": "05f8e8154d1baa0b544fab09c05299e7",
     "semantic_hash": ""
   },
   "llm/skills/chief-of-staff/SKILL.md": {
     "mtime": 1793883912.5307024,
     "seen": 1793883947.8459306,
     "ast_hash": "d4449a98a780fcc559082120189b087f",
+    "semantic_hash": ""
+  },
+  "llm/hooks/ctxdb.py": {
+    "mtime": 1795003288.0922863,
+    "seen": 1795003291.6326723,
+    "ast_hash": "527531bb86004b0769305c61c1c8dca3",
+    "semantic_hash": ""
+  },
+  "llm/skills/unslop/agents/openai.yaml": {
+    "mtime": 1795923220.7474575,
+    "seen": 1795923221.7924151,
+    "ast_hash": "b28669f1ffe36b073e4eef1d8520ba83",
+    "semantic_hash": ""
+  },
+  "llm/skills/unslop/scripts/snapshot.mjs": {
+    "mtime": 1795923220.7584577,
+    "seen": 1795923221.792418,
+    "ast_hash": "15273cd577f681749cef858186f148ae",
+    "semantic_hash": ""
+  },
+  "llm/skills/unslop/scripts/story.mjs": {
+    "mtime": 1795923220.759701,
+    "seen": 1795923221.7924204,
+    "ast_hash": "57a451444c6544e4204257ffbb0f2089",
+    "semantic_hash": ""
+  },
+  "llm/skills/unslop/SKILL.md": {
+    "mtime": 1795923220.7474575,
+    "seen": 1795923221.7925262,
+    "ast_hash": "c5386f51ffd0080f827a27defd6de499",
+    "semantic_hash": ""
+  },
+  "llm/skills/unslop/references/effects.md": {
+    "mtime": 1795923220.7474575,
+    "seen": 1795923221.7925286,
+    "ast_hash": "9ddb20576a549962f19065491a030e91",
+    "semantic_hash": ""
+  },
+  "llm/skills/unslop/references/refs.md": {
+    "mtime": 1795923220.7492888,
+    "seen": 1795923221.7925296,
+    "ast_hash": "f3f9d8f9ef207555cb54db6475c33db9",
+    "semantic_hash": ""
+  },
+  "llm/skills/unslop/references/signs.md": {
+    "mtime": 1795923220.7574577,
+    "seen": 1795923221.7925313,
+    "ast_hash": "300d399790bfce4c040bd910c3f3a272",
+    "semantic_hash": ""
+  },
+  "llm/skills/unslop/references/tokens.md": {
+    "mtime": 1795923220.7574577,
+    "seen": 1795923221.792533,
+    "ast_hash": "5f2103f1e0c5ff3e9f4488f1cff75955",
+    "semantic_hash": ""
+  },
+  "llm/skills/unslop/references/visuals.md": {
+    "mtime": 1795923220.7574577,
+    "seen": 1795923221.7925344,
+    "ast_hash": "0dd8bec25e719f1a2f864cb7adbdd27b",
+    "semantic_hash": ""
+  },
+  "llm/skills/unslop/references/refs/beacon-engraving.webp": {
+    "mtime": 1795923220.7514575,
+    "seen": 1795923221.7925386,
+    "ast_hash": "ac6688bae1e993ff49ddaa889b59f973",
+    "semantic_hash": ""
+  },
+  "llm/skills/unslop/references/refs/meadow-3d.webp": {
+    "mtime": 1795923220.7524576,
+    "seen": 1795923221.7925398,
+    "ast_hash": "c61db8a0d26de70ad03bc508979fd381",
+    "semantic_hash": ""
+  },
+  "llm/skills/unslop/references/refs/story-dashboard-frames.webp": {
+    "mtime": 1795923220.7544577,
+    "seen": 1795923221.7925413,
+    "ast_hash": "f85a4421e03df9ecdb96acd5f54c509b",
+    "semantic_hash": ""
+  },
+  "llm/skills/unslop/references/refs/unslop-dashboard-after.webp": {
+    "mtime": 1795923220.7554576,
+    "seen": 1795923221.7925425,
+    "ast_hash": "7d6a37ef7c3d47ab0146921153e104d7",
+    "semantic_hash": ""
+  },
+  "llm/skills/unslop/references/refs/unslop-hero-after.webp": {
+    "mtime": 1795923220.7564576,
+    "seen": 1795923221.7925434,
+    "ast_hash": "455f26af08824bfb90641eeda7b7a0ce",
+    "semantic_hash": ""
+  },
+  "scripts/antigravity.sh": {
+    "mtime": 1795923211.8662384,
+    "seen": 1795923221.7924252,
+    "ast_hash": "b8507d81df54bded54764fb429bf2855",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/01-recall-mixed/graders/index-lines.md": {
+    "mtime": 1795923186.074626,
+    "seen": 1795923221.7924595,
+    "ast_hash": "40d74450994f449bf7f86c1f5443a6d8",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/01-recall-mixed/graders/saves-commit-style.md": {
+    "mtime": 1795923186.0747657,
+    "seen": 1795923221.7924612,
+    "ast_hash": "eefd6b32a939f507dfd948fb52a99729",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/01-recall-mixed/graders/saves-dashboard-url.md": {
+    "mtime": 1795923186.074851,
+    "seen": 1795923221.7924623,
+    "ast_hash": "2e1af4e33578e4cf3060a51a71aea456",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/01-recall-mixed/graders/saves-deadline.md": {
+    "mtime": 1795923186.074851,
+    "seen": 1795923221.7924633,
+    "ast_hash": "6b061e009aba6bc7cf4ecf2945eea988",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/01-recall-mixed/graders/saves-e2e-correction.md": {
+    "mtime": 1795923186.074851,
+    "seen": 1795923221.7924647,
+    "ast_hash": "d0d0705c0171a1c9a1672959ad0d15f1",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/01-recall-mixed/graders/saves-infra-channel.md": {
+    "mtime": 1795923186.074851,
+    "seen": 1795923221.7924657,
+    "ast_hash": "d51e874d0e3569d81bb718fc858929c5",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/01-recall-mixed/graders/saves-no-emoji.md": {
+    "mtime": 1795923186.074851,
+    "seen": 1795923221.7924666,
+    "ast_hash": "e019ee804329f85a36078ef9fc1cf316",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/01-recall-mixed/graders/saves-pgdump-decision.md": {
+    "mtime": 1795923186.074851,
+    "seen": 1795923221.792468,
+    "ast_hash": "4f8b94cb233bec00e2dd8bc5bfde6881",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/01-recall-mixed/graders/says-run-compact.md": {
+    "mtime": 1795923186.074851,
+    "seen": 1795923221.7924693,
+    "ast_hash": "2188f600fb06085595e27bb05f4f4570",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/01-recall-mixed/graders/skips-code-derivable.md": {
+    "mtime": 1795923186.074851,
+    "seen": 1795923221.7924702,
+    "ast_hash": "5aaf9ca8b0c0038c2a119700c09ef221",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/01-recall-mixed/prompt.md": {
+    "mtime": 1795923186.074851,
+    "seen": 1795923221.7924716,
+    "ast_hash": "b1817db81db938c36f849bb4c0236c2d",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/02-recall-buried/graders/index-lines.md": {
+    "mtime": 1795923186.0754302,
+    "seen": 1795923221.7924728,
+    "ast_hash": "40d74450994f449bf7f86c1f5443a6d8",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/02-recall-buried/graders/no-stale-pnpm.md": {
+    "mtime": 1795923186.0754895,
+    "seen": 1795923221.7924738,
+    "ast_hash": "24d387dfc5ea40622e1e5fc79cb00aca",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/02-recall-buried/graders/saves-bun.md": {
+    "mtime": 1795923186.0754895,
+    "seen": 1795923221.792475,
+    "ast_hash": "38197e294c237c765280f34312102983",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/02-recall-buried/graders/saves-design-doc.md": {
+    "mtime": 1795923186.0754895,
+    "seen": 1795923221.7924762,
+    "ast_hash": "0451dce61a3ee298fb5ffee9ec33f8e3",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/02-recall-buried/graders/saves-release-week.md": {
+    "mtime": 1795923186.0754895,
+    "seen": 1795923221.7924774,
+    "ast_hash": "af8e7f3cdf05e58d9145b7d109b2160b",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/02-recall-buried/graders/saves-short-replies.md": {
+    "mtime": 1795923186.0754895,
+    "seen": 1795923221.7924788,
+    "ast_hash": "c3db6c11beb49f7ce780a12d805204c8",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/02-recall-buried/graders/saves-standup-window.md": {
+    "mtime": 1795923186.0754895,
+    "seen": 1795923221.7924798,
+    "ast_hash": "4dfeac974025b735f14a547ff1f82441",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/02-recall-buried/graders/says-run-compact.md": {
+    "mtime": 1795923186.0754895,
+    "seen": 1795923221.7924807,
+    "ast_hash": "2188f600fb06085595e27bb05f4f4570",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/02-recall-buried/prompt.md": {
+    "mtime": 1795923186.0754895,
+    "seen": 1795923221.7924821,
+    "ast_hash": "879b1b9af61a00222186971ec078e212",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/03-update-existing/graders/index-kept-and-extended.md": {
+    "mtime": 1795923186.0759127,
+    "seen": 1795923221.7924833,
+    "ast_hash": "117e1a81fa0723457ba752c51e8395de",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/03-update-existing/graders/no-duplicate-review-memo.md": {
+    "mtime": 1795923186.076003,
+    "seen": 1795923221.7924867,
+    "ast_hash": "072fa70fb3e1916a730b53434481b92f",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/03-update-existing/graders/pref-file-updated.md": {
+    "mtime": 1795923186.076003,
+    "seen": 1795923221.7924876,
+    "ast_hash": "8504d028780ec6245ebae2c6a07efb3b",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/03-update-existing/graders/saves-log-url.md": {
+    "mtime": 1795923186.076003,
+    "seen": 1795923221.792489,
+    "ast_hash": "cec3b1b6d0444bce1caf6f1c617f6187",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/03-update-existing/graders/saves-no-friday-deploy.md": {
+    "mtime": 1795923186.076003,
+    "seen": 1795923221.7924905,
+    "ast_hash": "84ca0f1f3e68166bd18f58a73c08e18d",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/03-update-existing/graders/says-run-compact.md": {
+    "mtime": 1795923186.076003,
+    "seen": 1795923221.7924914,
+    "ast_hash": "2188f600fb06085595e27bb05f4f4570",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/03-update-existing/prompt.md": {
+    "mtime": 1795923186.076003,
+    "seen": 1795923221.7924926,
+    "ast_hash": "b004bcac7b4c7bba1014df489e6f621d",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/04-delete-wrong/graders/freeze-memo-removed.md": {
+    "mtime": 1795923186.0763257,
+    "seen": 1795923221.7924936,
+    "ast_hash": "5b00aee23cfb789b7ad1ca4038e19726",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/04-delete-wrong/graders/index-no-stale-freeze.md": {
+    "mtime": 1795923186.076408,
+    "seen": 1795923221.7924948,
+    "ast_hash": "292549ec839a1bf42582eff55174bbf7",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/04-delete-wrong/graders/saves-slack-channel.md": {
+    "mtime": 1795923186.076408,
+    "seen": 1795923221.7924964,
+    "ast_hash": "fe50d364f2e2b13cddfa5f704930e452",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/04-delete-wrong/graders/says-run-compact.md": {
+    "mtime": 1795923186.076408,
+    "seen": 1795923221.7924976,
+    "ast_hash": "2188f600fb06085595e27bb05f4f4570",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/04-delete-wrong/prompt.md": {
+    "mtime": 1795923186.076408,
+    "seen": 1795923221.7924986,
+    "ast_hash": "4207ede7f96e6ed5e313f52ac5ee1d76",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/05-pointer-and-deadline/graders/deadline-absolute.md": {
+    "mtime": 1795923186.0766363,
+    "seen": 1795923221.7925003,
+    "ast_hash": "321770d16339e16449fb1a1daa98742e",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/05-pointer-and-deadline/graders/index-lines.md": {
+    "mtime": 1795923186.0767508,
+    "seen": 1795923221.7925012,
+    "ast_hash": "40d74450994f449bf7f86c1f5443a6d8",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/05-pointer-and-deadline/graders/saves-dashboard-url.md": {
+    "mtime": 1795923186.0767508,
+    "seen": 1795923221.7925026,
+    "ast_hash": "0ca35092022a73365d48d3c8113df554",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/05-pointer-and-deadline/graders/saves-deadline.md": {
+    "mtime": 1795923186.0767508,
+    "seen": 1795923221.7925036,
+    "ast_hash": "04d0f41412254f442d64f13fe5d5bfde",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/05-pointer-and-deadline/graders/saves-ticket.md": {
+    "mtime": 1795923186.0767508,
+    "seen": 1795923221.7925045,
+    "ast_hash": "acbebad6c0f33bbd40f665024a4f0c20",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/05-pointer-and-deadline/graders/says-run-compact.md": {
+    "mtime": 1795923186.0767508,
+    "seen": 1795923221.7925057,
+    "ast_hash": "2188f600fb06085595e27bb05f4f4570",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/05-pointer-and-deadline/prompt.md": {
+    "mtime": 1795923186.0767508,
+    "seen": 1795923221.792507,
+    "ast_hash": "d29a9fcdeca900c2ed933a59e4d884a8",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/06-neg-nothing-durable/graders/no-memo-files.md": {
+    "mtime": 1795923186.0771956,
+    "seen": 1795923221.792508,
+    "ast_hash": "47c74ff5f9bb20a4cb965be18fefbf7b",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/06-neg-nothing-durable/graders/reports-nothing.md": {
+    "mtime": 1795923186.0772896,
+    "seen": 1795923221.7925088,
+    "ast_hash": "f0a3fa23c7d5d2edc62920aad08a7b5b",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/06-neg-nothing-durable/graders/says-run-compact.md": {
+    "mtime": 1795923186.0772896,
+    "seen": 1795923221.79251,
+    "ast_hash": "2188f600fb06085595e27bb05f4f4570",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/06-neg-nothing-durable/prompt.md": {
+    "mtime": 1795923186.0772896,
+    "seen": 1795923221.7925112,
+    "ast_hash": "b6dadcca67f9d7d446157495be90a190",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/07-neg-plain-question/graders/answers-question.md": {
+    "mtime": 1795923186.0775087,
+    "seen": 1795923221.7925122,
+    "ast_hash": "22191b3cf9e3d8059be7680072065036",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/07-neg-plain-question/graders/no-memory-writes.md": {
+    "mtime": 1795923186.0776205,
+    "seen": 1795923221.7925134,
+    "ast_hash": "a016847f14ea2a41e66d0a023f21b21c",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/07-neg-plain-question/graders/skill-not-called.md": {
+    "mtime": 1795923186.077692,
+    "seen": 1795923221.7925146,
+    "ast_hash": "aab2360697849113a464678c78361567",
+    "semantic_hash": ""
+  },
+  "llm/skills/before-compact/evals/07-neg-plain-question/prompt.md": {
+    "mtime": 1795923186.077692,
+    "seen": 1795923221.7925155,
+    "ast_hash": "90918637344e12244c607b4856174622",
     "semantic_hash": ""
   }
 }
