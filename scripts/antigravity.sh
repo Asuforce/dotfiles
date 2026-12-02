@@ -20,8 +20,9 @@ mkdir -p "$skills_dir"
 for skill_dir in "$REPO_DIR"/llm/skills/*/; do
   skill_name="$(basename "$skill_dir")"
   case "$skill_name" in
-  # Claude Code specific (MEMORY.md / /compact, ~/.claude/sessions, marketplace paths).
-  before-compact | claude-restart | chief-of-staff)
+  # Claude Code specific (MEMORY.md / /compact, ~/.claude/sessions and
+  # transcripts, ~/.claude/skills, background subagents).
+  before-compact | claude-restart | skill-retro | goal-runner)
     continue
     ;;
   esac

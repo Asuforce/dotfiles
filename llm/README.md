@@ -34,7 +34,8 @@ Current roster, each with no built-in or plugin equivalent:
 - `before-compact` saves durable memory before `/compact`.
 - `claude-restart` restarts herdr panes still running an outdated Claude Code and resumes each session.
 - `design-renewal` and `design-score-loop` redesign a site from references and refine it until it passes an Awwwards-style score.
-- `show-me`, `yomiyasu`, `i-have-adhd`, `chief-of-staff`, `emil-design-eng` and `tsuzuri` come from upstream repositories, pinned to a reviewed commit; see [Upstream skills](#upstream-skills).
+- `skill-retro`, `secret-env`, `goal-runner` and `bunsho` are written here; see [Own workflow skills](#own-workflow-skills).
+- `show-me`, `i-have-adhd`, `emil-design-eng` and `unslop` come from upstream repositories, pinned to a reviewed commit; see [Upstream skills](#upstream-skills).
 
 Add new instructions as `llm/skills/<name>/SKILL.md`, and use `disable-model-invocation: true` for the side-effecting ones instead of reintroducing a command.
 
@@ -83,7 +84,23 @@ Impeccable は上流の CLI で Codex 用スキルを `~/.agents/skills/impeccab
 
 `make llm` は `scripts/antigravity.sh` も実行する。Antigravity だけを設定するときは `bash scripts/antigravity.sh` を使う。`~/.gemini/config`、または `agy` / `antigravity` コマンドが存在しない環境ではスキップする。
 
-`llm/skills/<name>/` を `${GEMINI_CONFIG_DIR:-$HOME/.gemini/config}/skills/` へスキル単位でシンボリックリンクする。`skills.json` ではなくスキル単位のリンクを使うのは、omarchy が同じディレクトリに独自スキルをリンクしている点と、T3 Code などのハーネスが `config/skills` のみをリンクして参照するためである。Claude Code のセッションやプラグイン機構に依存する `before-compact`、`claude-restart`、`chief-of-staff` はリンク対象から除外している。Linux 環境では `mcp_config.json`（および T3 Code 配下の Antigravity 設定ディレクトリ）に `gdrive` MCP サーバーも登録する。
+`llm/skills/<name>/` を `${GEMINI_CONFIG_DIR:-$HOME/.gemini/config}/skills/` へスキル単位でシンボリックリンクする。`skills.json` ではなくスキル単位のリンクを使うのは、omarchy が同じディレクトリに独自スキルをリンクしている点と、T3 Code などのハーネスが `config/skills` のみをリンクして参照するためである。Claude Code のセッションやプラグイン機構に依存する `before-compact`、`claude-restart`、`skill-retro`、`goal-runner` はリンク対象から除外している。Linux 環境では `mcp_config.json`（および T3 Code 配下の Antigravity 設定ディレクトリ）に `gdrive` MCP サーバーも登録する。
+
+## Own workflow skills
+
+Four skills cover what the AutoHarness and env plugins and the `chief-of-staff`, `yomiyasu` and `tsuzuri` skills used to do, written here from scratch. The design took its references from the agent-taxonomy catalog (https://agent-taxonomy.kawaida-dev.com/llms.txt) and from this machine's own session history, and each carries two or three eval cases under `evals/` (`claude plugin eval`).
+
+```text
+skill-retro   session lessons ─▶ ~/.claude/skills   SessionEnd hook (headless claude -p) + /skill-retro
+secret-env    secret ─▶ .env.local, never printed   scripts/envfile.sh: pull, set, check, list, unset, run
+goal-runner   one long goal, subagents do the work  wiki: index.md, log.md, dated pages
+bunsho        Japanese prose: write, rewrite, read  scripts/bunsho_lint.py: check, diff
+```
+
+- `skill-retro` only edits owned skills: real directories in `~/.claude/skills/` whose frontmatter has `category:`, which is the shape AutoHarness wrote too. `llm/hooks/skill-retro.py` runs on `SessionEnd` for interactive sessions with four or more prompts, detaches, and starts `claude -p` (model `SKILL_RETRO_MODEL`, default `sonnet`) with read-only tools. The model answers with each new `SKILL.md` as JSON, and the hook writes it after checking that the skill is owned or new, that the frontmatter has `name`, a `Use when` description and `category`, and that there are at most three changes. Claude Code refuses a headless model's own writes under `~/.claude` unless permissions are bypassed, which is why the hook writes. A replaced `SKILL.md` keeps its old copy in `~/.claude/skills/.archive/<name>.<timestamp>/`. The log is `~/.local/state/skill-retro/retro.log`. Each qualifying session costs one model run; `SKILL_RETRO=0` turns the hook off. `scripts/usage.py` counts Skill calls and slash commands per skill, subagents included and headless runs excluded, for `/skill-retro prune`, which moves unused skills to `.archive/` rather than deleting them.
+- `secret-env` keeps values out of the transcript by having every subcommand print names, lengths and status only, and `run` pass values to a child process through its environment. Unlike the env plugin's MCP tools this is instruction, not structure: nothing stops a `cat .env.local` but the skill's rules. Files are written with mode 600, and the script warns when the file is not git-ignored. It targets bash 3.2.
+- `goal-runner` is manual (`disable-model-invocation`). It looks for an existing `index.md` with a `log.md` beside it (`docs/wiki/`, `wiki/`) so a goal can resume, and asks before creating one.
+- `bunsho` merges sentence-by-sentence writing with recorded intent (kept in `<doc>.intent.md` beside the document, no record CLI or viewer) and the rewrite of AI-sounding Japanese. `bunsho_lint.py check` flags candidates only on lines with Japanese, skipping code and URLs; `--spaces` adds the Japanese/Latin spacing check, which is off by default because this repository's Japanese puts spaces there. `diff` lists numbers and Latin words found in only one of the original and the rewrite.
 
 ## Upstream skills
 
@@ -91,10 +108,10 @@ Impeccable は上流の CLI で Codex 用スキルを `~/.agents/skills/impeccab
 
 ```text
 llm/upstream-skills.tsv
-├─ local changes  → committed under llm/skills/<name>/               show-me, chief-of-staff
+├─ local changes  → committed under llm/skills/<name>/               show-me, unslop
 └─ none           → make llm clones into $(ghq root)/github.com/<repo>,
-                    checks out the pinned commit, and links           yomiyasu, i-have-adhd,
-                    llm/skills/<name> -> <clone>/<path> (git-ignored)  emil-design-eng, tsuzuri
+                    checks out the pinned commit, and links           i-have-adhd,
+                    llm/skills/<name> -> <clone>/<path> (git-ignored)  emil-design-eng
 
 ~/.claude/skills/<name>, ~/.codex/skills/<name>, ~/.gemini/config/skills/<name>
   -> llm/skills/<name>   (the same per-skill links either way)
@@ -114,34 +131,11 @@ Turns the current topic into the smallest visual that makes the point: pseudocod
 
 Upstream's `Make show-me user-invocable` commit adds `disable-model-invocation: true`, which would stop exactly that. The local copy leaves the flag off, and the manifest is pinned past that commit so the next upstream review starts after it.
 
-### `yomiyasu` (from `nanaism/yomiyasu`)
-
-Rewrites AI-generated Japanese prose into natural Japanese: it restores the subject-verb-object structure AI output tends to drop, replaces figurative verbs (`壊れる`, `効く`, `溶かす`) with literal ones, and strips emoji, trailing colons, and excess bold/bullets. No built-in covers this — `code-review` and `writing-for-agents` govern structure and correctness, not Japanese prose register.
-
-Upstream ships the skill twice: once at the repo root (for `npx skills add`) and once under `skills/yomiyasu/` (for its Claude Code plugin marketplace). The two are identical; the pin points at `skills/yomiyasu/` since that is the self-contained directory. Its `description` is upstream's Japanese one; the earlier vendored copy had translated it to English.
-
-Upstream's `SKILL.md` warns against running it alongside other Japanese style/proofreading skills, since the instructions can conflict; disable one of them if that happens.
-
-
 ### `i-have-adhd` (from `ayghri/i-have-adhd`)
 
 Shapes responses for a reader with ADHD: next action first, numbered steps, one concrete closing step, no preamble or closers. Invoked with `/i-have-adhd` and stays on until "stop adhd mode". No built-in covers this; the Concise output style only shortens, it does not reorder around the next action.
 
 It ships `disable-model-invocation: true` upstream and keeps it here, so it is opt-in per session. It overlaps the Concise output style and conflicts with the global rule that every turn ends with `Blocked on me` / `Changed` / `Found`; the skill's own "a rule fights the harness" clause lets the harness win.
-
-### `tsuzuri` (from `MaryCache/tsuzuri`)
-
-Writes Japanese prose one sentence at a time, recording for each the writing intent before it and the sentence's function after it, then hands the wording to `yomiyasu`. It also tags and reviews prose written by people or other models. The viewer app (`app/server.py`) is outside the skill directory; run it from the same clone with `python3 "$(ghq root)/github.com/MaryCache/tsuzuri/app/server.py"`.
-
-It makes no network calls and runs only `git rev-parse`, but it writes outside the document: `init` appends `*.tsuzuri/` to the repository's tracked `.gitignore` (set `TSUZURI_NO_GITIGNORE=1` to skip), and it keeps a registry, templates and a word list under `~/.config/tsuzuri/`. Its `examples` step reads comments and revisions from every recorded document into context, and `SKILL.md` tells the agent not to stop for approval along the way.
-
-It passes `--material`, `--reader` and `--doc-type` to `yomiyasu`, which only upstream versions after the current `yomiyasu` pin understand; until that pin moves, that step runs without them.
-
-### `chief-of-staff` (from `mattpocock/skills`)
-
-Pursues a long-running goal in one session by running subagents and keeping a dated wiki. Upstream keeps it under `skills/in-progress/`, which the `mattpocock-skills` plugin leaves out, so it is vendored here; it ships `disable-model-invocation: true` and keeps it.
-
-Upstream reads `retro`, `to-spec`, `to-tickets` and `implement-spec` at `../<skill>/SKILL.md`, which assumes they sit beside it. The local copy points those at the plugin's marketplace clone (`~/.claude/plugins/marketplaces/mattpocock/skills/engineering/`), which `make llm` keeps current, so the plugin must be installed. Codex gets the link too but has no such clone, so those procedures work in Claude Code only. Upstream's `agents/openai.yaml` was dropped.
 
 ## Plugins
 
@@ -173,7 +167,7 @@ They are plugin-installed rather than pinned like the skills above, because each
 - `cc-plugin-you-should-know` runs a side agent that flags what the user or Claude may have missed.
 - `pstack` is Cursor's own plugin, from `cursor/plugins`: `poteto-mode` routes work to playbooks and skills. The package ships no hooks, so nothing starts it by itself; it runs when invoked or when the autoharness skill `pstack-poteto-mode-routing` matches the task. pstack's skills defer to `CLAUDE.md` on conflicts. This setup wants the reverse, so `llm/pstack-priority.md` is linked into `~/.claude/rules/` and names the three points where pstack's rule replaces `CLAUDE.md`'s: the closing headings, PR and commit text, and whether to ask. It is not under `llm/skills/`, so it is not linked as a skill. Model choices per role live in the untracked `~/.claude/pstack-models.md`, which `llm/AGENTS.md` imports. That file can only name Claude models, so `llm/pstack-codex.md` is linked next to the priority rules to route the coding roles to `codex:codex-rescue` (from `openai/codex-plugin-cc`) and to pin Codex's model and effort per task class for cost: `gpt-6.1-terra` at `low` by default (perf work included), `gpt-6-luna` for mechanical edits, `gpt-6.1-sol` at `high` only after a run fails verification.
 - `impeccable` is a single skill, `/impeccable <command>`, with 24 design commands (`critique`, `audit`, `polish`, `distill`, and so on) for improving a web UI, plus a detector of 61 AI-design tells. It ships `SessionStart`/`PostToolUse`/`Stop` hooks that check UI files after edits; they act per project, switched by `/impeccable hooks on|off`. Run `/impeccable init` once in a project to write `PRODUCT.md`.
-- `mattpocock-skills` is the 27 skills under `engineering/` and `productivity/` of `mattpocock/skills` (spec and ticket flows, TDD, `retro`, `pr`, `grill-me`, `grill-with-docs` and others); `in-progress/` is not in it, so `chief-of-staff` is vendored instead. Run `/setup-matt-pocock-skills` once per repo. Its `pr` is the PR body template `llm/AGENTS.md` points at (`Summary`, `Evidence`, `Merge Danger`); pstack's `opening-a-pr` still wins while pstack drives the task. `pr`, `grill-me` and `grill-with-docs` lived under `llm/skills/` until the plugin replaced them; the local `grill-with-docs` PoC decision log support went with it. The plugin is Claude Code only here, so Codex no longer has these three. Its `code-review` (standards and spec, side by side) replaces the bundled one: `scripts/llm.sh` sets `skillOverrides["code-review"] = "off"`, which hides bundled and user skills but not plugin skills.
+- `mattpocock-skills` is the 27 skills under `engineering/` and `productivity/` of `mattpocock/skills` (spec and ticket flows, TDD, `retro`, `pr`, `grill-me`, `grill-with-docs` and others). Run `/setup-matt-pocock-skills` once per repo. Its `pr` is the PR body template `llm/AGENTS.md` points at (`Summary`, `Evidence`, `Merge Danger`); pstack's `opening-a-pr` still wins while pstack drives the task. `pr`, `grill-me` and `grill-with-docs` lived under `llm/skills/` until the plugin replaced them; the local `grill-with-docs` PoC decision log support went with it. The plugin is Claude Code only here, so Codex no longer has these three. Its `code-review` (standards and spec, side by side) replaces the bundled one: `scripts/llm.sh` sets `skillOverrides["code-review"] = "off"`, which hides bundled and user skills but not plugin skills.
 - `kstack` is the five skills of `degwinthegreat/skills`. Its `intent-skill` (`/kstack:intent-skill`) creates, fixes and restructures skills: it stops at a spec drafted from one real example, picks 3 to 5 references from the agent-taxonomy catalog (https://agent-taxonomy.kawaida-dev.com/llms.txt), and turns each observed failure into an eval case. It is manual-only (`disable-model-invocation`). Its evals stay upstream in `evals/`, and a per-user `local.md` beside the skill would be replaced on each update, since the plugin lives in the plugin cache.
 
 ## graphify

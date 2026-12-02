@@ -245,6 +245,30 @@ else
   done
 fi
 
+# skill-retro turns a finished session's lessons into skills under
+# ~/.claude/skills: SessionEnd detaches a headless `claude -p` (billed per
+# session) that follows llm/skills/skill-retro/SKILL.md. SKILL_RETRO=0 in the
+# environment turns it off without unregistering.
+printf "Linking skill-retro hook...\n"
+readonly SKILL_RETRO_HOOK="$CLAUDE_CONFIG_DIR/hooks/skill-retro.py"
+[ ! -e "$SKILL_RETRO_HOOK" ] && [ ! -L "$SKILL_RETRO_HOOK" ] \
+  && ln -s "$DOTFILES_LLM/hooks/skill-retro.py" "$SKILL_RETRO_HOOK"
+readonly SKILL_RETRO_COMMAND='python3 "$HOME/.claude/hooks/skill-retro.py"'
+if ! command -v jq >/dev/null 2>&1; then
+  printf "jq not found; skipping skill-retro hook registration.\n"
+elif ! jq -e --arg cmd "$SKILL_RETRO_COMMAND" \
+    '[(.hooks.SessionEnd // [])[].hooks[]?.command] | index($cmd)' \
+    "$CLAUDE_SETTINGS_FILE" >/dev/null 2>&1; then
+  printf "Registering skill-retro hook on SessionEnd...\n"
+  settings_tmp="$(mktemp)"
+  jq --arg cmd "$SKILL_RETRO_COMMAND" \
+    '.hooks.SessionEnd = ((.hooks.SessionEnd // []) + [{
+       hooks: [{ type: "command", command: $cmd, timeout: 10 }]
+     }])' "$CLAUDE_SETTINGS_FILE" >"$settings_tmp" \
+    && mv -f "$settings_tmp" "$CLAUDE_SETTINGS_FILE" \
+    || rm -f "$settings_tmp"
+fi
+
 # Link each skill on its own. omarchy creates ~/.claude/skills as a real
 # directory holding its own skills, so a directory-level link would be skipped
 # there; per-skill links also keep skills written into ~/.claude/skills (by
