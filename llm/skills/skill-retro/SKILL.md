@@ -62,4 +62,4 @@ This section is for the headless run the hook starts. The prompt carries the tra
 {"changes": [{"skill": "<name>", "content": "<the complete SKILL.md, frontmatter included>"}]}
 ```
 
-`{"changes": []}` means no change. The hook refuses a change to a skill that is not owned, one without `name`, a `Use when` description and `category` in its frontmatter, and anything past the third.
+`{"changes": []}` means no change. Add `"escalate": true` when you are unsure which lessons recur or how to fold one into an existing skill; the hook then asks a larger model. The hook also escalates on its own when a change would be refused or drops more than three lines of an existing skill. It refuses a change to a skill that is not owned, one without `name`, a `Use when` description and `category` in its frontmatter, and anything past the third.

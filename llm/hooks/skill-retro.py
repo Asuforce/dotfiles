@@ -12,7 +12,13 @@ without a permission bypass. A replaced SKILL.md keeps its old copy in
 
 Skipped: headless sessions (including this child's own), sessions with fewer
 than MIN_TURNS user prompts, and a session already handled up to the same line.
-SKILL_RETRO=0 turns the hook off; SKILL_RETRO_MODEL picks the model.
+SKILL_RETRO=0 turns the hook off.
+
+Models are tried cheapest first (SKILL_RETRO_MODELS, default "haiku,sonnet";
+SKILL_RETRO_MODEL names a single one). A reply moves on to the next model when
+the run fails, it has no changes JSON, a change is refused, a change drops more
+than MAX_DROPPED lines of an existing skill, or the model sets "escalate": true.
+The last model's reply is applied as far as the checks allow.
 """
 import datetime
 import json
@@ -28,7 +34,9 @@ ARCHIVE_DIR = os.path.join(SKILLS_DIR, ".archive")
 STATE_DIR = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.join(HOME, ".local", "state"), "skill-retro")
 SKILL_FILE = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "skills", "skill-retro", "SKILL.md")
 CHILD_ENV = "SKILL_RETRO_CHILD"
-MODEL = os.environ.get("SKILL_RETRO_MODEL", "sonnet")
+MODELS = [m for m in (os.environ.get("SKILL_RETRO_MODEL")
+                      or os.environ.get("SKILL_RETRO_MODELS", "haiku,sonnet")).split(",") if m]
+MAX_DROPPED = 3
 MIN_TURNS = 4
 MAX_CHARS = 120_000
 MSG_CHARS = 4_000
@@ -114,7 +122,7 @@ def describe(name, body):
     return f"- {name}: {match.group(1).strip() if match else ''}"
 
 
-def parse_changes(out):
+def parse_reply(out):
     """The last JSON object in the reply that carries a "changes" list, or None."""
     for match in reversed(list(re.finditer(r"\{.*\}", out, re.S))):
         start = match.group(0)
@@ -126,8 +134,47 @@ def parse_changes(out):
             except ValueError:
                 continue
             if isinstance(data, dict) and isinstance(data.get("changes"), list):
-                return data["changes"]
+                return data
     return None
+
+
+def dropped_lines(change, owned):
+    """How many non-blank lines of the existing skill the change leaves out."""
+    if not isinstance(change, dict) or change.get("skill") not in owned:
+        return 0
+    new = set(str(change.get("content", "")).splitlines())
+    return sum(1 for line in owned[change["skill"]].splitlines() if line.strip() and line not in new)
+
+
+def ask(model, prompt, owned):
+    """Return (reply, why to escalate or None). reply is None when unusable."""
+    tools = "Read,Glob,Grep"
+    try:
+        result = subprocess.run(
+            ["claude", "-p", "--model", model, "--setting-sources", "", "--no-session-persistence",
+             "--tools", tools, "--allowedTools", tools, "--add-dir", SKILLS_DIR],
+            input=prompt, capture_output=True, text=True, timeout=TIMEOUT, cwd=SKILLS_DIR,
+            env={**os.environ, CHILD_ENV: "1", "CTXDB_CHILD": "1"},
+        )
+    except (OSError, subprocess.TimeoutExpired) as err:
+        return None, f"failed: {err}"
+    if result.returncode != 0:
+        return None, f"exited {result.returncode}: {(result.stderr or result.stdout).strip()[-200:]}"
+    reply = parse_reply(result.stdout or "")
+    if reply is None:
+        return None, f"no changes JSON: {(result.stdout or '').strip()[-200:]}"
+    changes = reply["changes"]
+    if reply.get("escalate"):
+        return reply, "asked to escalate"
+    if len(changes) > MAX_CHANGES:
+        return reply, f"{len(changes)} changes"
+    for change in changes:
+        why = problem(change, owned)
+        if why:
+            return reply, f"refused {why}"
+        if dropped_lines(change, owned) > MAX_DROPPED:
+            return reply, f"{change['skill']}: drops {dropped_lines(change, owned)} lines"
+    return reply, None
 
 
 def problem(change, owned):
@@ -201,30 +248,21 @@ def run(path):
         + "\n".join(describe(n, b) for n, b in before.items())
         + "\n\n<skill>\n" + skill + "\n</skill>\n\n<transcript>\n" + transcript + "\n</transcript>\n"
     )
-    tools = "Read,Glob,Grep"
-    try:
-        result = subprocess.run(
-            ["claude", "-p", "--model", MODEL, "--setting-sources", "", "--no-session-persistence",
-             "--tools", tools, "--allowedTools", tools, "--add-dir", SKILLS_DIR],
-            input=prompt, capture_output=True, text=True, timeout=TIMEOUT, cwd=SKILLS_DIR,
-            env={**os.environ, CHILD_ENV: "1", "CTXDB_CHILD": "1"},
-        )
-    except (OSError, subprocess.TimeoutExpired) as err:
-        log(f"{session}: claude failed: {err}")
-        return
-    if result.returncode != 0:
+    reply, tried = None, []
+    for model in MODELS:
+        reply, why = ask(model, prompt, before)
+        tried.append(f"{model}" + (f" ({why})" if why else ""))
+        if why is None:
+            break
+    if reply is None:
         # No done marker, so the next end of this session tries again.
-        log(f"{session}: claude exited {result.returncode}: {(result.stderr or result.stdout).strip()[-300:]}")
+        log(f"{session}: no usable reply; tried {', '.join(tried)}")
         return
-    changes = parse_changes(result.stdout or "")
-    if changes is None:
-        log(f"{session}: reply had no changes JSON: {(result.stdout or '').strip()[-300:]}")
-        return
-    done, refused = apply(changes, before)
+    done, refused = apply(reply["changes"], before)
     os.makedirs(os.path.dirname(marker), exist_ok=True)
     with open(marker, "w", encoding="utf-8") as f:
         f.write(str(len(lines)))
-    log(f"{session}: changed {', '.join(done) or 'nothing'}"
+    log(f"{session}: {' -> '.join(tried)}; changed {', '.join(done) or 'nothing'}"
         + (f"; refused {'; '.join(refused)}" if refused else ""))
 
 
