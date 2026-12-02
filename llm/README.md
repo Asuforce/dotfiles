@@ -88,7 +88,7 @@ Impeccable は上流の CLI で Codex 用スキルを `~/.agents/skills/impeccab
 
 ## Own workflow skills
 
-Four skills cover what the AutoHarness and env plugins and the `chief-of-staff`, `yomiyasu` and `tsuzuri` skills used to do, written here from scratch. The design took its references from the agent-taxonomy catalog (https://agent-taxonomy.kawaida-dev.com/llms.txt) and from this machine's own session history, and each carries two or three eval cases under `evals/` (`claude plugin eval`).
+Four skills cover what the AutoHarness and env plugins and the `chief-of-staff`, `yomiyasu` and `tsuzuri` skills used to do. They are written here, with the agent-taxonomy catalog (https://agent-taxonomy.kawaida-dev.com/llms.txt), those tools' behaviour and this machine's session history as references; no upstream text or code is copied. Each carries two eval cases under `evals/` (`claude plugin eval`).
 
 ```text
 skill-retro   session lessons ─▶ ~/.claude/skills   SessionEnd hook (headless claude -p) + /skill-retro

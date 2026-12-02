@@ -77,7 +77,8 @@ def read_transcript(path):
             session = session or rec.get("sessionId", "")
             cwd = cwd or rec.get("cwd", "")
             kind = rec.get("type")
-            if kind not in ("user", "assistant") or rec.get("isSidechain") or rec.get("isCompactSummary"):
+            if kind not in ("user", "assistant") or rec.get("isSidechain") or rec.get("isMeta") \
+                    or rec.get("isCompactSummary"):
                 continue
             content = (rec.get("message") or {}).get("content")
             text = NOISE.sub("", text_of(content)).strip()
@@ -114,7 +115,7 @@ def describe(name, body):
 
 
 def parse_changes(out):
-    """The last JSON object in the reply that carries a "changes" list."""
+    """The last JSON object in the reply that carries a "changes" list, or None."""
     for match in reversed(list(re.finditer(r"\{.*\}", out, re.S))):
         start = match.group(0)
         for i in range(len(start)):
@@ -126,7 +127,7 @@ def parse_changes(out):
                 continue
             if isinstance(data, dict) and isinstance(data.get("changes"), list):
                 return data["changes"]
-    return []
+    return None
 
 
 def problem(change, owned):
@@ -211,11 +212,19 @@ def run(path):
     except (OSError, subprocess.TimeoutExpired) as err:
         log(f"{session}: claude failed: {err}")
         return
-    done, refused = apply(parse_changes(result.stdout or ""), before)
+    if result.returncode != 0:
+        # No done marker, so the next end of this session tries again.
+        log(f"{session}: claude exited {result.returncode}: {(result.stderr or result.stdout).strip()[-300:]}")
+        return
+    changes = parse_changes(result.stdout or "")
+    if changes is None:
+        log(f"{session}: reply had no changes JSON: {(result.stdout or '').strip()[-300:]}")
+        return
+    done, refused = apply(changes, before)
     os.makedirs(os.path.dirname(marker), exist_ok=True)
     with open(marker, "w", encoding="utf-8") as f:
         f.write(str(len(lines)))
-    log(f"{session}: exit {result.returncode}; changed {', '.join(done) or 'nothing'}"
+    log(f"{session}: changed {', '.join(done) or 'nothing'}"
         + (f"; refused {'; '.join(refused)}" if refused else ""))
 
 

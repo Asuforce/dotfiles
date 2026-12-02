@@ -294,6 +294,12 @@ for skill_dir in "$DOTFILES_LLM"/skills/*/; do
   if [ "$PERSONAL" != 1 ] && is_upstream_skill "$skill_name"; then
     continue
   fi
+  # Own skills are real directories; a symlink the manifest no longer names is
+  # a pinned clone left behind by a retired upstream skill.
+  if [ -L "${skill_dir%/}" ] && ! is_upstream_skill "$skill_name"; then
+    printf "Skipping %s: no longer in upstream-skills.tsv; remove llm/skills/%s.\n" "$skill_name" "$skill_name"
+    continue
+  fi
   skill_dest="$CLAUDE_SKILLS_DIR/$skill_name"
   if [ ! -e "$skill_dest" ] && [ ! -L "$skill_dest" ]; then
     ln -s "${skill_dir%/}" "$skill_dest"
@@ -394,7 +400,7 @@ for rule in pstack-priority pstack-codex; do
     && ln -s "$DOTFILES_LLM/$rule.md" "$rule_dest"
 done
 
-# Plugin-installed rather than pinned like show-me/yomiyasu/etc: each ships
+# Plugin-installed rather than pinned like the upstream skills: each ships
 # hooks, an MCP server or a backend that a skill-only copy under llm/skills/
 # would not run.
 readonly PLUGINS_MANIFEST="$DOTFILES_LLM/plugins.tsv"

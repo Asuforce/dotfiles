@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # goal-runner
 
-The main chat owns one long-running goal. It decides, talks to the user and keeps the wiki; subagents do the reading, running and writing. Two questions ride along with every task: how to finish this one, and what change to the environment would make the next one go better.
+The main chat owns one long-running goal. It decides, talks to the user and keeps the wiki; subagents do the reading, running and writing. Each task ends with the task done and, where one exists, a change that makes the next task cheaper.
 
 ```text
 user ─▶ main chat ── brief (goal, scope, limits, output) ──▶ subagent (fresh, background)
@@ -28,14 +28,14 @@ user ─▶ main chat ── brief (goal, scope, limits, output) ──▶ subag
 - `index.md` lists every page with a link and one line, grouped by topic.
 - `log.md` gets one dated line per decision or event, newest last: date, what was decided, who confirmed it, and the basis stated in the conversation. Do not infer a basis nobody gave.
 - Every other page covers one thing (a decision, a recurring problem, a component, a runbook) and links its neighbours.
-- Write history, not the present: date every claim ("On 2026-12-02, ..."), cite the commit a code claim was true at (`owner/repo@abc1234`), and never write "currently" or "now" about code without one. When something changes, add a new dated claim and mark the old one superseded; do not rewrite it.
+- Pages are a dated record, since code moves faster than the wiki. Each claim carries the day it was made ("2026-12-02: ..."), and a claim about code names the commit it held at (`owner/repo@abc1234`). Undated "currently" is not allowed. A change is a new dated claim below the old one, which gets `(superseded 2026-12-05)`; the old text stays.
 - Cite sources (issues, PRs, reports, transcripts); never copy them in.
 
 Ingest in the same turn something durable is learned: a decision, a user correction, a subagent finding, a changed step in a runbook. Update every page it touches, `index.md` and `log.md`, not only a new page. A decision that lives only in memory or ctxdb notes is unrecorded; record it before citing it.
 
 Before a decision, read `index.md` and the pages it points to. If the answer took work to build, file it as a page.
 
-Now and then (offer it as a schedule), lint the wiki: contradictions, orphan pages, missing links, claims a newer source has overtaken.
+Offer a recurring check of the wiki itself: pages that contradict each other, pages nothing links to, and claims a newer commit or decision has made stale.
 
 ## Subagents
 
@@ -53,4 +53,4 @@ Write the plan as a wiki page with the slices it splits into, open one issue per
 
 ## Improving the environment
 
-Before each task, look for a change that would make agents succeed by default: a narrower script or API instead of a free-form procedure, a lint or check that catches the mistake, access to the logs or test data the work needs. Propose it, and once agreed, do it before the feature work. No one-off workarounds; a deviation from the project's conventions gets fixed rather than routed around.
+Before each task, ask what made the last similar task slow or error-prone, and whether a script with fewer options, a check in CI, or access to the right logs or test data would have prevented it. Propose that change, and once agreed, make it before the task. When the work runs into a convention the project breaks, fix the break rather than adding a special case around it.

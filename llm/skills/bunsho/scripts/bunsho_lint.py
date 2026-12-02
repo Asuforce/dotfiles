@@ -25,7 +25,7 @@ FILLER = [
     "することができます", "することができる", "を行います", "を行う",
 ]
 # Verbs that are usually metaphors in technical or business prose.
-FIGURATIVE = ["壊れ", "溶かす", "溶け", "潰す", "潰れ", "刺さる", "効いて", "効く", "回す", "殺す", "生き返", "爆速"]
+FIGURATIVE = ["刺さる", "刺さら", "回す", "回して", "沼る", "沼っ", "爆速", "殴", "溶け", "溶かす", "効いて", "壊れ", "生き返"]
 CONTRAST = re.compile(r"ではなく[、,]|のではありません。|ではない。むしろ")
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐✅]")
 DASH = re.compile("[—―─]{1,}")
