@@ -1,9 +1,9 @@
-# marketplace source (GitHub owner/repo, or - for a plugin Claude Code ships)	plugin id	optional comma-separated conditions: an OS from uname -s, or personal for the make personal marker; a row whose condition fails is skipped
-tigerless-labs/autoharness	autoharness@autoharness	personal
+# marketplace source (GitHub owner/repo, or - for a plugin Claude Code ships)	plugin id	optional comma-separated conditions: an OS from uname -s, or personal for the make personal marker, or removed; a row whose condition fails is skipped, and a personal or removed row is uninstalled where it is installed
+tigerless-labs/autoharness	autoharness@autoharness	removed
 hamzafer/claude-code-mods	token-weather@claude-code-mods	personal
 hamzafer/claude-code-mods	mission-control@claude-code-mods	personal
 hamzafer/claude-code-mods	usage-meter@claude-code-mods	personal
-davekiss/mods	env@davekiss	personal
+davekiss/mods	env@davekiss	removed
 -	cc-plugin-you-should-know@builtin
 cursor/plugins	pstack@cursor-plugins	personal
 pbakaus/impeccable	impeccable@impeccable	personal

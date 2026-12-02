@@ -424,19 +424,21 @@ else
   while IFS=$'\t' read -r source plugin conditions || [ -n "${plugin:-}" ]; do
     case "$source" in '' | '#'*) continue ;; esac
     # Column 3 is a comma-separated list: a `uname -s` name limits the row to
-    # that OS, and `personal` to while the marker exists.
+    # that OS, `personal` to while the marker exists, and `removed` retires the
+    # row everywhere.
     unmet=""
     IFS=',' read -ra condition_list <<<"${conditions:-}"
     for condition in "${condition_list[@]+"${condition_list[@]}"}"; do
       case "$condition" in
       '') ;;
       personal) [ "$PERSONAL" = 1 ] || unmet="personal" ;;
+      removed) unmet="removed" ;;
       *) [ "$condition" = "$(uname -s)" ] || unmet="$condition" ;;
       esac
     done
-    if [ "$unmet" = "personal" ]; then
+    if [ "$unmet" = "personal" ] || [ "$unmet" = "removed" ]; then
       if plugin_version "$plugins_before" "$plugin" >/dev/null; then
-        printf "Uninstalling %s (no personal marker)...\n" "$plugin"
+        printf "Uninstalling %s (%s)...\n" "$plugin" "$unmet"
         if claude plugin uninstall "$plugin" --scope user --keep-data </dev/null; then
           removed_plugins+=("$plugin")
         else

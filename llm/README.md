@@ -76,7 +76,7 @@ Impeccable は上流の CLI で Codex 用スキルを `~/.agents/skills/impeccab
 
 自動チェックのフックはプロジェクトごとに導入する。そのプロジェクトで `npx impeccable install --providers=codex --scope=project --yes` を実行し、Codex の `/hooks` で承認する。dotfiles のセットアップではプロジェクトのフックを追加しない。[上流の導入手順](https://github.com/pbakaus/impeccable#installation)を参照。
 
-ほかのプラグインは自動移植しない。AutoHarness、pstack、env、mission-control、LSP などには別途 Codex 対応の確認が必要。token-weather のキャッシュ表示も標準ステータス行では再現しない。既存の herdr フックは保持し、タブ名には下記の Codex 専用フックを追加する。`AGENTS.md` の `@~/.claude/pstack-models.md` は Codex では自動展開されず、Claude のモデル別名も移植しない。
+ほかのプラグインは自動移植しない。pstack、mission-control、LSP などには別途 Codex 対応の確認が必要。token-weather のキャッシュ表示も標準ステータス行では再現しない。既存の herdr フックは保持し、タブ名には下記の Codex 専用フックを追加する。`AGENTS.md` の `@~/.claude/pstack-models.md` は Codex では自動展開されず、Claude のモデル別名も移植しない。
 
 設定形式と自動レビューは [OpenAI の設定リファレンス](https://learn.chatgpt.com/docs/config-file/config-reference)、用途別ファイルは [プロファイルの仕様](https://learn.chatgpt.com/docs/config-file/config-advanced) に従う。Codex CLI 0.164.0 で検証。
 
@@ -139,13 +139,13 @@ It ships `disable-model-invocation: true` upstream and keeps it here, so it is o
 
 ## Plugins
 
-`llm/plugins.tsv` lists the plugins `scripts/llm.sh` installs, one `<marketplace source>\t<plugin id>[\t<conditions>]` per line, so a new machine gets the same set from `make llm`. The script refreshes every marketplace, adds each missing one and installs each missing plugin at scope `user` (`claude plugin marketplace list --json` / `claude plugin list --json`), and runs `claude plugin update` on the plugins already there. A failed refresh or update prints a line and the run continues. A source of `-` marks a plugin Claude Code ships itself, which is enabled through `enabledPlugins` instead and checked there, since `claude plugin list` does not show it. The optional third column is a comma-separated list of conditions. A `uname -s` name (`Linux`) limits the row to that OS, and other systems print a skip line. `personal` limits it to while the marker exists; without it an installed copy is uninstalled. The columns are tab-separated and `read` collapses empty tab fields, so conditions share the one column instead of each getting their own.
+`llm/plugins.tsv` lists the plugins `scripts/llm.sh` installs, one `<marketplace source>\t<plugin id>[\t<conditions>]` per line, so a new machine gets the same set from `make llm`. The script refreshes every marketplace, adds each missing one and installs each missing plugin at scope `user` (`claude plugin marketplace list --json` / `claude plugin list --json`), and runs `claude plugin update` on the plugins already there. A failed refresh or update prints a line and the run continues. A source of `-` marks a plugin Claude Code ships itself, which is enabled through `enabledPlugins` instead and checked there, since `claude plugin list` does not show it. The optional third column is a comma-separated list of conditions. A `uname -s` name (`Linux`) limits the row to that OS, and other systems print a skip line. `personal` limits it to while the marker exists; without it an installed copy is uninstalled. `removed` uninstalls it everywhere, which is how a dropped plugin leaves machines that still have it; a row can go once every machine has run `make llm`. The columns are tab-separated and `read` collapses empty tab fields, so conditions share the one column instead of each getting their own.
 
 ```
 llm/plugins.tsv
-├─ tigerless-labs/autoharness   autoharness@autoharness                         personal
+├─ tigerless-labs/autoharness   autoharness@autoharness                         removed
 ├─ hamzafer/claude-code-mods    token-weather, mission-control, usage-meter     personal
-├─ davekiss/mods                env@davekiss                                    personal
+├─ davekiss/mods                env@davekiss                                    removed
 ├─ -                            cc-plugin-you-should-know@builtin
 ├─ cursor/plugins               pstack@cursor-plugins                           personal
 ├─ pbakaus/impeccable           impeccable@impeccable                           personal
@@ -159,11 +159,10 @@ llm/pstack-codex.md ────link──▶ ~/.claude/rules/pstack-codex.md   
 
 They are plugin-installed rather than pinned like the skills above, because each ships hooks, an MCP server or a backend that a skill-only copy under `llm/skills/` would not run; `mattpocock-skills` is skills only, but its 27 skills call each other and are taken as a set; `kstack` is skills only too and is taken whole for the same reason. They update through the plugin system, so none has an entry in `llm/upstream-skills.tsv`. A version bump takes `make llm`, then a restart. `cloudflare@cloudflare` is installed by hand on this machine and is not in the list.
 
-- `autoharness` self-learns skills from session work into `.claude/skills/` and prunes them by usage rate. It ships a Python backend, an MCP server (`stage_skill`) and `SessionStart`/`Stop`/`PreToolUse`/`SessionEnd` hooks.
+- `autoharness` and `env` are `removed`: `skill-retro` and `secret-env` replace them (see [Own workflow skills](#own-workflow-skills)). env's hook also blocked every command touching `.env*`, which `secret-env` needs. Uninstalling keeps env's saved values (`--keep-data`).
 - `token-weather` draws the context fill and a prompt-cache countdown above the prompt. Session transcripts here reach 500k to 880k tokens and often sit idle for over five minutes, which is where both readouts pay off.
 - `usage-meter` shows the 5-hour and 7-day plan usage.
 - `mission-control` opens `/mission`, a live tree of agents and tool calls. Its code-map view needs macOS and Chrome, so only the agent view applies on Linux. It makes one small model call per change to summarise it.
-- `env` has Claude ask for a value in a pane it cannot read, so tokens for Cloudflare and Terraform never enter the transcript.
 - `cc-plugin-you-should-know` runs a side agent that flags what the user or Claude may have missed.
 - `pstack` is Cursor's own plugin, from `cursor/plugins`: `poteto-mode` routes work to playbooks and skills. The package ships no hooks, so nothing starts it by itself; it runs when invoked or when the autoharness skill `pstack-poteto-mode-routing` matches the task. pstack's skills defer to `CLAUDE.md` on conflicts. This setup wants the reverse, so `llm/pstack-priority.md` is linked into `~/.claude/rules/` and names the three points where pstack's rule replaces `CLAUDE.md`'s: the closing headings, PR and commit text, and whether to ask. It is not under `llm/skills/`, so it is not linked as a skill. Model choices per role live in the untracked `~/.claude/pstack-models.md`, which `llm/AGENTS.md` imports. That file can only name Claude models, so `llm/pstack-codex.md` is linked next to the priority rules to route the coding roles to `codex:codex-rescue` (from `openai/codex-plugin-cc`) and to pin Codex's model and effort per task class for cost: `gpt-6.1-terra` at `low` by default (perf work included), `gpt-6-luna` for mechanical edits, `gpt-6.1-sol` at `high` only after a run fails verification.
 - `impeccable` is a single skill, `/impeccable <command>`, with 24 design commands (`critique`, `audit`, `polish`, `distill`, and so on) for improving a web UI, plus a detector of 61 AI-design tells. It ships `SessionStart`/`PostToolUse`/`Stop` hooks that check UI files after edits; they act per project, switched by `/impeccable hooks on|off`. Run `/impeccable init` once in a project to write `PRODUCT.md`.
