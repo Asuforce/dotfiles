@@ -2,6 +2,21 @@
 
 Claude Code and Codex configuration for this repository, installed by `scripts/llm.sh`. See the root `CLAUDE.md` for the pointers into this directory; this file carries the reasoning behind them.
 
+## Third-party plugins and skills
+
+`scripts/llm.sh` installs third-party plugins and skills only while the `make personal` marker (`~/.config/dotfiles/personal`, the one the `Brewfile` reads) exists. Without it, the same run removes what an earlier run installed:
+
+```text
+                                   marker              no marker
+plugins.tsv rows marked personal   install / update    uninstall (--keep-data)
+upstream-skills.tsv skills         clone, link         unlink from ~/.claude/skills
+pstack-priority.md, pstack-codex.md  link              unlink
+skillOverrides code-review = off   set                 removed, so the bundled one shows
+own skills, hooks, builtin plugins link / enable       link / enable
+```
+
+Only links that point into this repository are removed. Skills AutoHarness wrote stay, being the user's own. Codex and Antigravity links, the MCP servers in `llm/mcps/`, and the Linux `gdrive` MCP are not gated.
+
 ## Skills only, no commands
 
 Reusable agent instructions live in `llm/skills/<name>/SKILL.md` only — there is no `llm/commands/` and no `~/.claude/commands` link. Slash commands and skills overlap in what they can express, but a skill carries a `description` that lets the model reach for it unprompted, so keeping both meant maintaining two mechanisms for one job.
@@ -72,7 +87,7 @@ Impeccable は上流の CLI で Codex 用スキルを `~/.agents/skills/impeccab
 
 ## Upstream skills
 
-`llm/upstream-skills.tsv` pins each skill taken from an upstream repository to the commit it has been reviewed through, because these are prompts that have to be read before they're taken. Where the files live depends on whether the skill carries local changes:
+`llm/upstream-skills.tsv` pins each skill taken from an upstream repository to the commit it has been reviewed through, because these are prompts that have to be read before they're taken. Every skill in it is third-party, so the whole manifest is gated on the marker (see [Third-party plugins and skills](#third-party-plugins-and-skills)). Where the files live depends on whether the skill carries local changes:
 
 ```text
 llm/upstream-skills.tsv
@@ -130,22 +145,22 @@ Upstream reads `retro`, `to-spec`, `to-tickets` and `implement-spec` at `../<ski
 
 ## Plugins
 
-`llm/plugins.tsv` lists the plugins `scripts/llm.sh` installs, one `<marketplace source>\t<plugin id>[\t<OS>]` per line, so a new machine gets the same set from `make llm`. The script refreshes every marketplace, adds each missing one and installs each missing plugin at scope `user` (`claude plugin marketplace list --json` / `claude plugin list --json`), and runs `claude plugin update` on the plugins already there. A failed refresh or update prints a line and the run continues. A source of `-` marks a plugin Claude Code ships itself, which is enabled through `enabledPlugins` instead and checked there, since `claude plugin list` does not show it. A third column holding a `uname -s` name (`Linux`) limits the row to that OS; other systems print a skip line.
+`llm/plugins.tsv` lists the plugins `scripts/llm.sh` installs, one `<marketplace source>\t<plugin id>[\t<conditions>]` per line, so a new machine gets the same set from `make llm`. The script refreshes every marketplace, adds each missing one and installs each missing plugin at scope `user` (`claude plugin marketplace list --json` / `claude plugin list --json`), and runs `claude plugin update` on the plugins already there. A failed refresh or update prints a line and the run continues. A source of `-` marks a plugin Claude Code ships itself, which is enabled through `enabledPlugins` instead and checked there, since `claude plugin list` does not show it. The optional third column is a comma-separated list of conditions. A `uname -s` name (`Linux`) limits the row to that OS, and other systems print a skip line. `personal` limits it to while the marker exists; without it an installed copy is uninstalled. The columns are tab-separated and `read` collapses empty tab fields, so conditions share the one column instead of each getting their own.
 
 ```
 llm/plugins.tsv
-├─ tigerless-labs/autoharness   autoharness@autoharness
-├─ hamzafer/claude-code-mods    token-weather, mission-control, usage-meter
-├─ davekiss/mods                env@davekiss
+├─ tigerless-labs/autoharness   autoharness@autoharness                         personal
+├─ hamzafer/claude-code-mods    token-weather, mission-control, usage-meter     personal
+├─ davekiss/mods                env@davekiss                                    personal
 ├─ -                            cc-plugin-you-should-know@builtin
-├─ cursor/plugins               pstack@cursor-plugins
-├─ pbakaus/impeccable           impeccable@impeccable
-├─ openai/codex-plugin-cc       codex@openai-codex
-├─ mattpocock/skills            mattpocock-skills@mattpocock
-└─ degwinthegreat/skills        kstack@kstack
+├─ cursor/plugins               pstack@cursor-plugins                           personal
+├─ pbakaus/impeccable           impeccable@impeccable                           personal
+├─ openai/codex-plugin-cc       codex@openai-codex                              personal
+├─ mattpocock/skills            mattpocock-skills@mattpocock                    personal
+└─ degwinthegreat/skills        kstack@kstack                                   personal
 
-llm/pstack-priority.md ──link──▶ ~/.claude/rules/pstack-priority.md
-llm/pstack-codex.md ────link──▶ ~/.claude/rules/pstack-codex.md
+llm/pstack-priority.md ──link──▶ ~/.claude/rules/pstack-priority.md   (marker only)
+llm/pstack-codex.md ────link──▶ ~/.claude/rules/pstack-codex.md      (marker only)
 ```
 
 They are plugin-installed rather than pinned like the skills above, because each ships hooks, an MCP server or a backend that a skill-only copy under `llm/skills/` would not run; `mattpocock-skills` is skills only, but its 27 skills call each other and are taken as a set; `kstack` is skills only too and is taken whole for the same reason. They update through the plugin system, so none has an entry in `llm/upstream-skills.tsv`. A version bump takes `make llm`, then a restart. `cloudflare@cloudflare` is installed by hand on this machine and is not in the list.

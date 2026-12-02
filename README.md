@@ -74,3 +74,7 @@ make personal
 That creates the empty, untracked marker `~/.config/dotfiles/personal`.
 Run `brew bundle list --all` to confirm which entries are active.
 
+`make llm` reads the same marker: third-party Claude Code plugins and upstream
+skills are installed only while it exists, and removed without it. See
+`llm/README.md`.
+

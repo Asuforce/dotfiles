@@ -20,7 +20,7 @@ help:
 	@printf "  make macos     - Apply macOS settings\n"
 	@printf "  make llm       - Apply Claude Code, Codex, and Antigravity settings\n"
 	@printf "  make runtime   - Setup mise language runtimes\n"
-	@printf "  make personal  - Opt this machine into personal-only Brewfile entries\n"
+	@printf "  make personal  - Create the personal marker (gated Brewfile entries, third-party LLM plugins/skills)\n"
 	@printf "  make home-server - Run this laptop as an always-on server (omarchy)\n"
 	@printf "  make clean     - Clean up removable files\n"
 	@printf "  make test      - Verify configuration files exist\n"
@@ -58,7 +58,7 @@ macos:
 		bash macos/defaults.sh
 
 personal:
-	@printf "Opting this machine into personal-only Brewfile entries...\n"
+	@printf "Creating the personal marker...\n"
 	@bash -c 'dir="$$HOME/.config/dotfiles"; \
 		marker="$$dir/personal"; \
 		if [ -e "$$marker" ]; then \
@@ -67,7 +67,7 @@ personal:
 			mkdir -p "$$dir" && touch "$$marker" \
 				&& printf "✓ Created %s\n" "$$marker"; \
 		fi; \
-		printf "Run: make brew\n"'
+		printf "Run: make brew llm\n"'
 
 home-server:
 	@[ "$(OS)" = Linux ] || { printf "Skipping on %s\n" "$(OS)"; exit 0; }; \

@@ -39,6 +39,15 @@ readonly CLAUDE_CONFIG_DIR="$HOME/.claude"
 
 readonly DOTFILES_LLM="$REPO_DIR/llm"
 
+# Third-party plugins, upstream skills and the pstack rules are installed only
+# while the `make personal` marker exists, the one the Brewfile reads. Without
+# it they are skipped, and whatever an earlier run installed is removed.
+if [ -e "$HOME/.config/dotfiles/personal" ]; then
+  readonly PERSONAL=1
+else
+  readonly PERSONAL=0
+fi
+
 # Link CLAUDE.md (AGENTS.md)
 readonly CLAUDE_AGENTS_FILE="$CLAUDE_CONFIG_DIR/CLAUDE.md"
 [ ! -e "$CLAUDE_AGENTS_FILE" ] && ln -fs "$DOTFILES_LLM/AGENTS.md" "$CLAUDE_AGENTS_FILE"
@@ -54,7 +63,24 @@ readonly CLAUDE_SETTINGS_FILE="$CLAUDE_CONFIG_DIR/settings.json"
 # into the ghq root, checked out at the pinned commit, and symlinked into
 # llm/skills/ (git-ignored) so the per-skill links below pick it up.
 readonly UPSTREAM_MANIFEST="$DOTFILES_LLM/upstream-skills.tsv"
-if [ -f "$UPSTREAM_MANIFEST" ] && command -v git >/dev/null 2>&1; then
+upstream_skills=()
+if [ -f "$UPSTREAM_MANIFEST" ]; then
+  while IFS=$'\t' read -r skill _ || [ -n "${skill:-}" ]; do
+    case "$skill" in '' | '#'*) continue ;; esac
+    upstream_skills+=("$skill")
+  done <"$UPSTREAM_MANIFEST"
+fi
+is_upstream_skill() {
+  local name
+  for name in "${upstream_skills[@]+"${upstream_skills[@]}"}"; do
+    [ "$name" = "$1" ] && return 0
+  done
+  return 1
+}
+
+if [ "$PERSONAL" != 1 ]; then
+  printf "No personal marker; skipping upstream skills.\n"
+elif [ -f "$UPSTREAM_MANIFEST" ] && command -v git >/dev/null 2>&1; then
   printf "Checking out pinned upstream skills...\n"
   upstream_root="$(ghq root 2>/dev/null || printf '%s/dev/src' "$HOME")"
   while IFS=$'\t' read -r skill repo subdir sha || [ -n "${skill:-}" ]; do
@@ -82,7 +108,7 @@ fi
 
 # Report upstream skills whose upstream has moved past the pinned commit. This
 # only prints: moving the pin is a manual step taken after reading the diff.
-if [ ! -f "$UPSTREAM_MANIFEST" ]; then
+if [ "$PERSONAL" != 1 ] || [ ! -f "$UPSTREAM_MANIFEST" ]; then
   :
 elif ! command -v gh >/dev/null 2>&1; then
   printf "gh not found; skipping the upstream skill drift check.\n"
@@ -230,8 +256,21 @@ if [ "$(readlink "$CLAUDE_SKILLS_DIR" 2>/dev/null || true)" = "$DOTFILES_LLM/ski
   rm "$CLAUDE_SKILLS_DIR"
 fi
 mkdir -p "$CLAUDE_SKILLS_DIR"
+if [ "$PERSONAL" != 1 ]; then
+  for skill in "${upstream_skills[@]+"${upstream_skills[@]}"}"; do
+    skill_dest="$CLAUDE_SKILLS_DIR/$skill"
+    if [ -L "$skill_dest" ] && [ "$(readlink "$skill_dest")" = "$DOTFILES_LLM/skills/$skill" ]; then
+      rm "$skill_dest"
+      printf "Unlinked third-party skill %s.\n" "$skill"
+    fi
+  done
+fi
 for skill_dir in "$DOTFILES_LLM"/skills/*/; do
-  skill_dest="$CLAUDE_SKILLS_DIR/$(basename "$skill_dir")"
+  skill_name="$(basename "$skill_dir")"
+  if [ "$PERSONAL" != 1 ] && is_upstream_skill "$skill_name"; then
+    continue
+  fi
+  skill_dest="$CLAUDE_SKILLS_DIR/$skill_name"
   if [ ! -e "$skill_dest" ] && [ ! -L "$skill_dest" ]; then
     ln -s "${skill_dir%/}" "$skill_dest"
   fi
@@ -285,13 +324,23 @@ fi
 
 # mattpocock-skills ships its own code-review; hide the bundled one so the two
 # do not compete. skillOverrides leaves plugin skills alone. A machine that
-# already set the key keeps its value.
-printf "Hiding bundled code-review skill...\n"
+# already set the key keeps its value. Without the plugin the bundled one is
+# the only code-review, so the "off" this sets is taken back.
 if ! command -v jq >/dev/null 2>&1; then
   printf "jq not found; skipping skill overrides.\n"
+elif [ "$PERSONAL" != 1 ]; then
+  if jq -e '.skillOverrides["code-review"] == "off"' "$CLAUDE_SETTINGS_FILE" >/dev/null 2>&1; then
+    printf "Showing bundled code-review skill again...\n"
+    settings_tmp="$(mktemp)"
+    jq 'del(.skillOverrides["code-review"])' \
+      "$CLAUDE_SETTINGS_FILE" >"$settings_tmp" \
+      && mv -f "$settings_tmp" "$CLAUDE_SETTINGS_FILE" \
+      || rm -f "$settings_tmp"
+  fi
 elif jq -e '.skillOverrides["code-review"]' "$CLAUDE_SETTINGS_FILE" >/dev/null 2>&1; then
   printf "code-review override already set.\n"
 else
+  printf "Hiding bundled code-review skill...\n"
   settings_tmp="$(mktemp)"
   jq '.skillOverrides["code-review"] = "off"' \
     "$CLAUDE_SETTINGS_FILE" >"$settings_tmp" \
@@ -301,10 +350,19 @@ fi
 
 # pstack's own session hook defers to CLAUDE.md, so the precedence has to be
 # written on the user's side.
-printf "Linking pstack priority rules...\n"
-mkdir -p "$CLAUDE_CONFIG_DIR/rules"
+if [ "$PERSONAL" = 1 ]; then
+  printf "Linking pstack priority rules...\n"
+  mkdir -p "$CLAUDE_CONFIG_DIR/rules"
+fi
 for rule in pstack-priority pstack-codex; do
   rule_dest="$CLAUDE_CONFIG_DIR/rules/$rule.md"
+  if [ "$PERSONAL" != 1 ]; then
+    if [ -L "$rule_dest" ] && [ "$(readlink "$rule_dest")" = "$DOTFILES_LLM/$rule.md" ]; then
+      rm "$rule_dest"
+      printf "Unlinked %s rules.\n" "$rule"
+    fi
+    continue
+  fi
   if [ -L "$rule_dest" ] && [ ! -e "$rule_dest" ]; then
     rm -f "$rule_dest"
   fi
@@ -332,10 +390,32 @@ else
   managed_plugins=()
   new_plugins=()
   failed_plugins=()
-  while IFS=$'\t' read -r source plugin only_os || [ -n "${plugin:-}" ]; do
+  removed_plugins=()
+  while IFS=$'\t' read -r source plugin conditions || [ -n "${plugin:-}" ]; do
     case "$source" in '' | '#'*) continue ;; esac
-    if [ -n "${only_os:-}" ] && [ "$only_os" != "$(uname -s)" ]; then
-      printf "%s is %s only; skipping.\n" "$plugin" "$only_os"
+    # Column 3 is a comma-separated list: a `uname -s` name limits the row to
+    # that OS, and `personal` to while the marker exists.
+    unmet=""
+    IFS=',' read -ra condition_list <<<"${conditions:-}"
+    for condition in "${condition_list[@]+"${condition_list[@]}"}"; do
+      case "$condition" in
+      '') ;;
+      personal) [ "$PERSONAL" = 1 ] || unmet="personal" ;;
+      *) [ "$condition" = "$(uname -s)" ] || unmet="$condition" ;;
+      esac
+    done
+    if [ "$unmet" = "personal" ]; then
+      if plugin_version "$plugins_before" "$plugin" >/dev/null; then
+        printf "Uninstalling %s (no personal marker)...\n" "$plugin"
+        if claude plugin uninstall "$plugin" --scope user --keep-data </dev/null; then
+          removed_plugins+=("$plugin")
+        else
+          failed_plugins+=("$plugin")
+        fi
+      fi
+      continue
+    elif [ -n "$unmet" ]; then
+      printf "%s is %s only; skipping.\n" "$plugin" "$unmet"
       continue
     fi
     if [ "$source" = "-" ]; then
@@ -397,12 +477,16 @@ else
     heading "Upgraded ${#upgraded_lines[@]} plugin(s)"
     printf "%s\n" "${upgraded_lines[@]}"
   fi
+  if [ "${#removed_plugins[@]}" -gt 0 ]; then
+    heading "Uninstalled ${#removed_plugins[@]} plugin(s)"
+    printf "%s\n" "${removed_plugins[@]}"
+  fi
   if [ "${#failed_plugins[@]}" -gt 0 ]; then
     heading "Failed to update ${#failed_plugins[@]} plugin(s)"
     printf "%s\n" "${failed_plugins[@]}"
   fi
   if [ "${#new_plugins[@]}" -eq 0 ] && [ "${#upgraded_lines[@]}" -eq 0 ] \
-      && [ "${#failed_plugins[@]}" -eq 0 ]; then
+      && [ "${#removed_plugins[@]}" -eq 0 ] && [ "${#failed_plugins[@]}" -eq 0 ]; then
     heading "All ${#managed_plugins[@]} plugin(s) up to date"
   else
     printf "Restart Claude Code to load the changes.\n"

@@ -7,9 +7,9 @@
 - In T3 Code, link the PR to the thread when the tool is available. Follow any repository-specific rules for review and merging.
 
 ## Documents
-PR descriptions follow `pr`, and design or technical documents (ADR, PoC decision log, `CONTEXT.md`, README, design notes) go through `show-me`, both unprompted, with at least one visual carrying the main point.
+PR descriptions follow the `pr` skill and design or technical documents (ADR, PoC decision log, `CONTEXT.md`, README, design notes) go through `show-me`, both unprompted when those skills are installed. Either way, carry the main point with at least one visual.
 When the repo's PR template, a prompt, or a skill sets the PR shape, follow it instead of `pr`.
-When the repo sets a document's shape, follow that shape; still run it through `show-me`.
+When the repo sets a document's shape, follow that shape; still run it through `show-me` where it is installed.
 Visuals are text only (Mermaid, file or call trees, pseudocode, `diff`), since HTML cannot live in a PR body or Markdown file. Commit messages, review comments, and short replies are exempt.
 Track remaining work and progress in each repo's GitHub Issues; do not create TODO or progress documents in the repo. Keep finished plans and investigations in the private `Asuforce/docs` repository under `<repo>/wiki/`; keep verification evidence under `<repo>/evidence/`.
 

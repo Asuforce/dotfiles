@@ -1,12 +1,12 @@
-# marketplace source (GitHub owner/repo, or - for a plugin Claude Code ships)	plugin id	optional OS from uname -s; other systems skip the row
-tigerless-labs/autoharness	autoharness@autoharness
-hamzafer/claude-code-mods	token-weather@claude-code-mods
-hamzafer/claude-code-mods	mission-control@claude-code-mods
-hamzafer/claude-code-mods	usage-meter@claude-code-mods
-davekiss/mods	env@davekiss
+# marketplace source (GitHub owner/repo, or - for a plugin Claude Code ships)	plugin id	optional comma-separated conditions: an OS from uname -s, or personal for the make personal marker; a row whose condition fails is skipped
+tigerless-labs/autoharness	autoharness@autoharness	personal
+hamzafer/claude-code-mods	token-weather@claude-code-mods	personal
+hamzafer/claude-code-mods	mission-control@claude-code-mods	personal
+hamzafer/claude-code-mods	usage-meter@claude-code-mods	personal
+davekiss/mods	env@davekiss	personal
 -	cc-plugin-you-should-know@builtin
-cursor/plugins	pstack@cursor-plugins
-pbakaus/impeccable	impeccable@impeccable
-openai/codex-plugin-cc	codex@openai-codex
-mattpocock/skills	mattpocock-skills@mattpocock
-degwinthegreat/skills	kstack@kstack
+cursor/plugins	pstack@cursor-plugins	personal
+pbakaus/impeccable	impeccable@impeccable	personal
+openai/codex-plugin-cc	codex@openai-codex	personal
+mattpocock/skills	mattpocock-skills@mattpocock	personal
+degwinthegreat/skills	kstack@kstack	personal
