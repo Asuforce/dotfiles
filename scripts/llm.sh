@@ -319,12 +319,20 @@ readonly STATUSLINE_DEST="$CLAUDE_CONFIG_DIR/statusline.sh"
   && ln -s "$DOTFILES_LLM/statusline.sh" "$STATUSLINE_DEST"
 if ! command -v jq >/dev/null 2>&1; then
   printf "jq not found; skipping statusLine registration.\n"
+elif jq -e '.statusLine.command == "~/.claude/statusline.sh" and .statusLine.refreshInterval == null' \
+  "$CLAUDE_SETTINGS_FILE" >/dev/null 2>&1; then
+  # The cache countdown ticks only when the line is re-run.
+  printf "Adding statusLine refreshInterval...\n"
+  settings_tmp="$(mktemp)"
+  jq '.statusLine.refreshInterval = 1' "$CLAUDE_SETTINGS_FILE" >"$settings_tmp" \
+    && mv -f "$settings_tmp" "$CLAUDE_SETTINGS_FILE" \
+    || rm -f "$settings_tmp"
 elif jq -e '.statusLine' "$CLAUDE_SETTINGS_FILE" >/dev/null 2>&1; then
   printf "statusLine already configured.\n"
 else
   printf "Registering statusLine...\n"
   settings_tmp="$(mktemp)"
-  jq '.statusLine = { type: "command", command: "~/.claude/statusline.sh", padding: 1 }' \
+  jq '.statusLine = { type: "command", command: "~/.claude/statusline.sh", padding: 1, refreshInterval: 1 }' \
     "$CLAUDE_SETTINGS_FILE" >"$settings_tmp" \
     && mv -f "$settings_tmp" "$CLAUDE_SETTINGS_FILE" \
     || rm -f "$settings_tmp"

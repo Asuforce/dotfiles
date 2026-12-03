@@ -266,6 +266,14 @@ Codex
 
 ## Status line
 
-`llm/statusline.sh` is the Claude Code status line (model, repository, branch). The context bar, rate limits and cost it used to carry moved to the `token-weather` and `usage-meter` mods, which draw them above the prompt. `scripts/llm.sh` symlinks it to `~/.claude/statusline.sh` and adds the `statusLine` entry to `settings.json` only when none exists, so a machine that configured its own keeps it.
+`llm/statusline.sh` is the Claude Code status line, in three lines:
+
+```
+Opus 5.5 ▸ dotfiles ⎇ main
+☁ Cloudy 38% of context 76k / 200k  last turns ▄▅█▆ ▼ 15k last turn  ❄ cache 3:41
+⏱ 5h ██▃▁▁ 46% · resets 2h10 · 7d ████▁ 81% · resets 3d11h · $3.20 session
+```
+
+The second and third lines copy the look of the `token-weather` and `usage-meter` mods, which are `personal` and so missing on machines without the marker. Everything comes from the status line's JSON input; the cache countdown is `prompt_cache.expires_at`, so no transcript is read. The sparkline keeps the last 12 context sizes per session in `~/.local/state/claude-statusline/<session id>` (`XDG_STATE_HOME` respected); files older than seven days are removed when a new session starts. Unlike the mods, the lines sit below the prompt, there is no toast at 90%, and nothing is dropped on a narrow terminal. `refreshInterval: 1` re-runs the script every second so the countdown moves, which is why the payload is read with one `jq` call. `scripts/llm.sh` symlinks it to `~/.claude/statusline.sh` and adds the `statusLine` entry to `settings.json` only when none exists, so a machine that configured its own keeps it; an entry already pointing at this script gets `refreshInterval: 1` added.
 
 `llm/permissions-allow.json` lists the Bash rules (`make link` and the other `make` targets) that `scripts/llm.sh` unions into `permissions.allow` in `settings.json`. The merge runs on Linux only. Existing entries on a machine are kept.
