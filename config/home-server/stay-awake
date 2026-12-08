@@ -1,2 +1,0 @@
-#!/usr/bin/env bash
-exec systemd-inhibit --what=sleep --who=stay-awake --why="late-night work" sleep infinity
