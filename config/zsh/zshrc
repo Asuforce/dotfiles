@@ -274,11 +274,16 @@ aliases() {
 
 # System utilities
 # @system
+alias mkdir='mkdir -p'
+
+# Claude Code snapshots this shell's aliases into its Bash tool, so overrides
+# that change POSIX commands' flags or prompt for input stay out of agents.
+# Lines stay unindented so aliases() still lists them.
+if [[ -z "${CLAUDECODE:-}" ]]; then
+# @system
 alias cp='cp -i'
 # @system
 alias mv='mv -i'
-# @system
-alias mkdir='mkdir -p'
 
 # File listing with eza
 # @system
@@ -287,6 +292,7 @@ alias ls='eza -GF'
 # File viewing with bat
 # @system
 alias cat='bat'
+fi
 
 # Editor
 # @system
@@ -311,7 +317,7 @@ codex() {
 }
 
 # GNU sed on macOS
-if [[ "$(uname)" == "Darwin" ]]; then
+if [[ "$(uname)" == "Darwin" && -z "${CLAUDECODE:-}" ]]; then
   # @system
   alias sed='gsed'
 fi
