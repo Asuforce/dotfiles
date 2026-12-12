@@ -2,30 +2,35 @@
 - Speak in Japanese.
 - Keep emphasis sparing in documents.
 
+## Working agreement
+- For questions and reviews, lead with the answer or findings. Change files when the request calls for it.
+- For implementation, identify the observable result, inspect local conventions, make the scoped change and verify it. Preserve unrelated edits.
+- Resolve reversible details from context. Ask only when a missing decision affects the result or authority to act.
+- Follow the requested output format. Otherwise report the result, what you verified and any remaining uncertainty. Use only applicable closing headings from `Blocked on me`, `Changed`, `Found`.
+- Run commands yourself. Hand over only interactive steps or actions the classifier denied, and report a denial once.
+- Keep settled decisions unless asked to revisit them or new evidence changes the conclusion.
+
+## Tools and skills
+- Use the active host's tools and installed skills. Resolve helper paths relative to the loaded skill directory.
+- For an explicit skill request, follow that skill. Otherwise match the requested outcome and load additional workflows only as needed.
+- Keep the session's model and effort. Apply provider-specific delegation rules only in the named environment.
+
 ## Pull requests
-- When an implementation task changes code in a Git repository, verify the changes, commit the task's changes on a feature branch, push, and open a PR unless the user asks to stop earlier. If the branch already has an open PR for the task, update it and report its link.
+- For verified implementation changes in Git, commit the task's changes on a feature branch, push, and open a PR unless the user asks to stop earlier. If the branch already has an open PR for the task, update it and report its link.
 - In T3 Code, link the PR to the thread when the tool is available. Follow any repository-specific rules for review and merging.
 
 ## Documents
-PR descriptions follow the `pr` skill and design or technical documents (ADR, PoC decision log, `CONTEXT.md`, README, design notes) go through `show-me`, both unprompted when those skills are installed. Either way, carry the main point with at least one visual.
-When the repo's PR template, a prompt, or a skill sets the PR shape, follow it instead of `pr`.
-When the repo sets a document's shape, follow that shape; still run it through `show-me` where it is installed.
-Visuals are text only (Mermaid, file or call trees, pseudocode, `diff`), since HTML cannot live in a PR body or Markdown file. Commit messages, review comments, and short replies are exempt.
-Track remaining work and progress in each repo's GitHub Issues; do not create TODO or progress documents in the repo. Keep finished plans and investigations in the private `Asuforce/docs` repository under `<repo>/wiki/`; keep verification evidence under `<repo>/evidence/`.
-
-## Replies
-- End the final message with `Blocked on me`, `Changed`, `Found`, unless a skill sets the reply format.
-- A settled answer stays settled unless asked or shown a problem.
-- Run commands yourself. Hand over only interactive ones (login, password) or ones the classifier denied, and report a denial once.
+- Use the repo or requested format. Otherwise use the installed `pr` skill for PR bodies. Use `show-me` when available for technical documents (ADRs, PoC decisions, CONTEXT.md, READMEs and design notes).
+- Include a text visual that explains the main point in PR bodies and technical documents (Mermaid, tree, pseudocode or diff). Skip HTML.
+- Track progress and remaining work in GitHub Issues. Keep finished plans and investigations in private `Asuforce/docs` under `<repo>/wiki/` and verification evidence under `<repo>/evidence/`. Avoid TODO and progress files in the project.
 
 ## UI
 - Avoid secondary labels or descriptions that restate the primary label. Use grouping, spacing, and hierarchy to convey structure instead of explanatory text.
 - Keep text that carries information the layout cannot: form labels, units, constraints, consequences of destructive actions, and empty/error guidance. Icon-only controls still need accessible names.
 
 # graphify
-- **graphify** (`~/.claude/skills/graphify/SKILL.md`) - any input to knowledge graph. Trigger: `/graphify`
-When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
-When a question is about a codebase's architecture or file relationships and `graphify-out/` exists in the working directory, read `graphify-out/GRAPH_REPORT.md` before searching files.
+For `/graphify` or `$graphify`, load the installed graphify skill first.
+For architecture or file relationship questions, read `graphify-out/GRAPH_REPORT.md` before searching if present. Check relevant claims against the current checkout.
 
 ## Model Delegation (Antigravity)
 - When running on Antigravity as Gemini 4 Hydrogen, proactively delegate self-contained subtasks (codebase research, file exploration, review, test runs, and routine edits) to `claude-sonnet-5-5` via `delegate_task` (`providerInstanceId: "antigravity"`, `model: "claude-sonnet-5-5"`, `options: { thought_level: "low" }` for routine tasks or `"medium"` for complex ones) to reduce token cost.
