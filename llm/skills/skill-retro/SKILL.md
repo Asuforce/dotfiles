@@ -1,6 +1,6 @@
 ---
 name: skill-retro
-description: Use when the user says /skill-retro, 覚えて, or asks to turn this session's lessons into skills, or to prune unused skills.
+description: Review recurring session lessons for Claude Code skills or prune unused Claude skills. Use for /skill-retro or explicit skill maintenance, excluding ordinary memory requests.
 ---
 
 # skill-retro

@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # goal-runner
 
+Use the goal’s agreed scope and stop condition. If delegation is unavailable, perform the same slices locally and verify each result. The following role split applies when delegation is available and permitted.
+
 The main chat owns one long-running goal. It decides, talks to the user and keeps the wiki; subagents do the reading, running and writing. Each task ends with the task done and, where one exists, a change that makes the next task cheaper.
 
 ```text
@@ -19,7 +21,7 @@ user ─▶ main chat ── brief (goal, scope, limits, output) ──▶ subag
 
 ## Start or resume
 
-1. Find the wiki. Look for an `index.md` with a `log.md` beside it in the goal's repository (`docs/wiki/`, `wiki/`) or a path the user names. If one exists, read `index.md`, the last entries of `log.md`, and the pages the goal touches before doing anything else.
+1. Find the wiki. Look for an `index.md` with a `log.md` beside it at the user’s designated location or in the project’s established wiki (`docs/wiki/`, `wiki/`, or `Asuforce/docs/<repo>/wiki/` for Asuforce projects). If one exists, read `index.md`, the last entries of `log.md`, and the pages the goal touches before doing anything else.
 2. If none exists, agree a location with the user before the first write.
 3. If the previous session ended with work the wiki does not record, write that first and say so once.
 
@@ -35,7 +37,7 @@ Ingest in the same turn something durable is learned: a decision, a user correct
 
 Before a decision, read `index.md` and the pages it points to. If the answer took work to build, file it as a page.
 
-Offer a recurring check of the wiki itself: pages that contradict each other, pages nothing links to, and claims a newer commit or decision has made stale.
+When reviewing the wiki, check for pages that contradict each other, pages nothing links to, and claims a newer commit or decision has made stale.
 
 ## Subagents
 
@@ -45,11 +47,11 @@ Offer a recurring check of the wiki itself: pages that contradict each other, pa
 - A hand-back is a claim. Before reporting a write it claims (a ticket, a page, a PR body), read the object back and compare. Before attributing a change to someone, check the record's history yourself.
 - A gap the subagent could not close (a command that hung, a read that failed) goes into the reply as unconfirmed, with the command that would settle it.
 - Do not call a subagent stopped or failed until its final report has arrived.
-- After about one in five subagent runs, starting with the ones that went wrong, look at what slowed it and fold the fix into the wiki or a skill (see `skill-retro`).
+- When a recurring failure slows a run, look at what slowed it and fold the fix into the wiki or a skill (see `skill-retro`).
 
 ## Large pieces of work
 
-Write the plan as a wiki page with the slices it splits into, open one issue per slice in the repo's tracker, and hand each slice to a subagent with that page and issue as the brief's pointers. Record each slice's outcome in `log.md`.
+Write the plan as a wiki page with the slices it splits into, reuse or open one issue per slice when authorized in the repo's tracker, and hand each slice to a subagent with that page and issue as the brief's pointers. Record each slice's outcome in `log.md`.
 
 ## Improving the environment
 

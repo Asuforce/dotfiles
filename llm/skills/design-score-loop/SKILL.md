@@ -1,11 +1,11 @@
 ---
 name: design-score-loop
-description: Use when asked to score a design and keep refining it until it passes, or to polish a page against Awwwards criteria.
+description: Score a design on the Awwwards rubric. Iterate only when the user requests improvements or a passing score.
 ---
 
 # Design score loop
 
-Refine a page in rounds, scoring each round on the Awwwards sheet until every category clears the bar.
+For scoring alone, perform steps 1–3 once and report without editing. For refinement, apply the stop conditions before each edit so the last score always describes the delivered page.
 
 ## Sheet
 
@@ -15,7 +15,7 @@ Content is fixed by the user's facts. Score it, but do not edit copy to lift it,
 
 ## Round
 
-1. Run the page and take a screenshot at the size it ships at. If the page cannot run, say so before scoring.
+1. Use the supplied screenshot for a static review or capture the running page at its shipping size. Without visual evidence, report the gap and stop. Iteration requires an editable page and a fresh capture after each change.
 2. Score while looking at the screenshot, never from the code alone. Print the four scores and the weighted total.
 3. Name what holds back the lowest category, in one concrete visual observation.
 4. Fix that cause and nothing else. When `impeccable` is installed, use the matching command (`layout`, `typeset`, `colorize`, `distill`, `animate`) instead of editing by hand.
@@ -23,7 +23,7 @@ Content is fixed by the user's facts. Score it, but do not edit copy to lift it,
 
 ## Stop
 
-- Stop when every category is 7.5 or higher.
+- Stop when every category meets the requested threshold (default 7.5). If the weakest category is fixed content, report that constraint and stop.
 - Stop after 5 rounds even if one is below, and report the lowest category with its cause. Ask whether to continue.
 - Stop and ask once if two rounds in a row leave the lowest category unchanged.
 

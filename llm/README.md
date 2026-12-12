@@ -43,6 +43,22 @@ Add new instructions as `llm/skills/<name>/SKILL.md`, and use `disable-model-inv
 
 ## Codex
 
+### GPT-6.3 Astra での使い分け
+
+`llm/AGENTS.md` は Claude Code と共有する。Astra でもセッションで選んだモデルと推論量を使う。共通指示には作業範囲、確認が必要な条件、検証と報告の方針を置く。個別の手順は依頼に応じて読む。
+
+```text
+依頼
+├─ 参考サイトに合わせて改修   → design-renewal
+├─ 画面の採点                 → design-score-loop → 採点のみならここで終了
+│                                              └→ 改善も依頼されたら修正して再採点
+└─ UI の AI っぽさを取り除く  → unslop → 動画も必要な場合だけ references/story.md
+```
+
+`$before-compact`、`$claude-restart`、`$goal-runner` は明示して呼び出す。各スキルの `agents/openai.yaml` で Codex の自動起動を無効にし、Claude Code 用の `disable-model-invocation` も残す。
+
+### セットアップ
+
 `make llm` は `scripts/codex.sh` も実行する。Codex だけを設定するときは `bash scripts/codex.sh` を使う。Codex 本体のインストールは既存のパッケージ管理に任せ、Python 3.11 以降で設定を読み書きする。`CODEX_HOME` 未指定時の配置は次のとおり。
 
 ```text
@@ -76,7 +92,7 @@ Impeccable は上流の CLI で Codex 用スキルを `~/.agents/skills/impeccab
 
 自動チェックのフックはプロジェクトごとに導入する。そのプロジェクトで `npx impeccable install --providers=codex --scope=project --yes` を実行し、Codex の `/hooks` で承認する。dotfiles のセットアップではプロジェクトのフックを追加しない。[上流の導入手順](https://github.com/pbakaus/impeccable#installation)を参照。
 
-ほかのプラグインは自動移植しない。pstack、mission-control、LSP などには別途 Codex 対応の確認が必要。token-weather のキャッシュ表示も標準ステータス行では再現しない。既存の herdr フックは保持し、タブ名には下記の Codex 専用フックを追加する。`AGENTS.md` の `@~/.claude/pstack-models.md` は Codex では自動展開されず、Claude のモデル別名も移植しない。
+ほかのプラグインは自動移植しない。pstack、mission-control、LSP などには別途 Codex 対応の確認が必要。token-weather のキャッシュ表示も標準ステータス行では再現しない。既存の herdr フックは保持し、タブ名には下記の Codex 専用フックを追加する。Claude のモデル別名も移植しない。
 
 設定形式と自動レビューは [OpenAI の設定リファレンス](https://learn.chatgpt.com/docs/config-file/config-reference)、用途別ファイルは [プロファイルの仕様](https://learn.chatgpt.com/docs/config-file/config-advanced) に従う。Codex CLI 0.164.0 で検証。
 
@@ -164,7 +180,7 @@ They are plugin-installed rather than pinned like the skills above, because each
 - `usage-meter` shows the 5-hour and 7-day plan usage.
 - `mission-control` opens `/mission`, a live tree of agents and tool calls. Its code-map view needs macOS and Chrome, so only the agent view applies on Linux. It makes one small model call per change to summarise it.
 - `cc-plugin-you-should-know` runs a side agent that flags what the user or Claude may have missed.
-- `pstack` is Cursor's own plugin, from `cursor/plugins`: `poteto-mode` routes work to playbooks and skills. The package ships no hooks, so nothing starts it by itself; it runs when invoked or when the autoharness skill `pstack-poteto-mode-routing` matches the task. pstack's skills defer to `CLAUDE.md` on conflicts. This setup wants the reverse, so `llm/pstack-priority.md` is linked into `~/.claude/rules/` and names the three points where pstack's rule replaces `CLAUDE.md`'s: the closing headings, PR and commit text, and whether to ask. It is not under `llm/skills/`, so it is not linked as a skill. Model choices per role live in the untracked `~/.claude/pstack-models.md`, which `llm/AGENTS.md` imports. That file can only name Claude models, so `llm/pstack-codex.md` is linked next to the priority rules to route the coding roles to `codex:codex-rescue` (from `openai/codex-plugin-cc`) and to pin Codex's model and effort per task class for cost: `gpt-6.1-terra` at `low` by default (perf work included), `gpt-6-luna` for mechanical edits, `gpt-6.1-sol` at `high` only after a run fails verification.
+- `pstack` is Cursor's own plugin, from `cursor/plugins`: `poteto-mode` routes work to playbooks and skills. The package ships no hooks, so nothing starts it by itself; it runs when invoked or when the autoharness skill `pstack-poteto-mode-routing` matches the task. pstack's skills defer to `CLAUDE.md` on conflicts. This setup wants the reverse, so `llm/pstack-priority.md` is linked into `~/.claude/rules/` and names the three points where pstack's rule replaces `CLAUDE.md`'s: the closing headings, PR and commit text, and whether to ask. It is not under `llm/skills/`, so it is not linked as a skill. Model choices per role live in the untracked `~/.claude/pstack-models.md`. That file can only name Claude models, so `llm/pstack-codex.md` is linked next to the priority rules to route the coding roles to `codex:codex-rescue` (from `openai/codex-plugin-cc`) and to pin Codex's model and effort per task class for cost: `gpt-6.1-terra` at `low` by default (perf work included), `gpt-6-luna` for mechanical edits, `gpt-6.1-sol` at `high` only after a run fails verification.
 - `impeccable` is a single skill, `/impeccable <command>`, with 24 design commands (`critique`, `audit`, `polish`, `distill`, and so on) for improving a web UI, plus a detector of 61 AI-design tells. It ships `SessionStart`/`PostToolUse`/`Stop` hooks that check UI files after edits; they act per project, switched by `/impeccable hooks on|off`. Run `/impeccable init` once in a project to write `PRODUCT.md`.
 - `mattpocock-skills` is the 27 skills under `engineering/` and `productivity/` of `mattpocock/skills` (spec and ticket flows, TDD, `retro`, `pr`, `grill-me`, `grill-with-docs` and others). Run `/setup-matt-pocock-skills` once per repo. Its `pr` is the PR body template `llm/AGENTS.md` points at (`Summary`, `Evidence`, `Merge Danger`); pstack's `opening-a-pr` still wins while pstack drives the task. `pr`, `grill-me` and `grill-with-docs` lived under `llm/skills/` until the plugin replaced them; the local `grill-with-docs` PoC decision log support went with it. The plugin is Claude Code only here, so Codex no longer has these three. Its `code-review` (standards and spec, side by side) replaces the bundled one: `scripts/llm.sh` sets `skillOverrides["code-review"] = "off"`, which hides bundled and user skills but not plugin skills.
 - `kstack` is the five skills of `degwinthegreat/skills`. Its `intent-skill` (`/kstack:intent-skill`) creates, fixes and restructures skills: it stops at a spec drafted from one real example, picks 3 to 5 references from the agent-taxonomy catalog (https://agent-taxonomy.kawaida-dev.com/llms.txt), and turns each observed failure into an eval case. It is manual-only (`disable-model-invocation`). Its evals stay upstream in `evals/`, and a per-user `local.md` beside the skill would be replaced on each update, since the plugin lives in the plugin cache.
