@@ -20,7 +20,7 @@
 - In T3 Code, link the PR to the thread when the tool is available. Follow any repository-specific rules for review and merging.
 
 ## Documents
-- Use the repo or requested format. Otherwise use the installed `pr` skill for PR bodies. Use `show-me` when available for technical documents (ADRs, PoC decisions, CONTEXT.md, READMEs and design notes).
+- Use the repo or requested format. Otherwise use the `pr` skill when available for PR bodies. Use `show-me` when available for technical documents (ADRs, PoC decisions, CONTEXT.md, READMEs and design notes).
 - Include a text visual that explains the main point in PR bodies and technical documents (Mermaid, tree, pseudocode or diff). Skip HTML.
 - Track progress and remaining work in GitHub Issues. Keep finished plans and investigations in private `Asuforce/docs` under `<repo>/wiki/` and verification evidence under `<repo>/evidence/`. Avoid TODO and progress files in the project.
 

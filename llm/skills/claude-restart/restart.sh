@@ -6,8 +6,8 @@ set -euo pipefail
 # every pane stays on the old version until it is restarted. Each idle stale
 # pane is stopped and resumed with `claude --resume <session>`, using the
 # session id the claude process itself records in ~/.claude/sessions/<pid>.json.
-# herdr's tracked id is only a fallback: a subagent session such as the
-# autoharness reflector can overwrite it, which resumes the wrong conversation.
+# herdr's tracked id is only a fallback: a background subagent session
+# can overwrite it, which resumes the wrong conversation.
 # Panes that are working or blocked, hold unsent
 # input or run background tasks are skipped; run it again once they settle.
 #
