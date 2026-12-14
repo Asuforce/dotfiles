@@ -151,7 +151,13 @@ Upstream's `Make show-me user-invocable` commit adds `disable-model-invocation: 
 
 Shapes responses for a reader with ADHD: next action first, numbered steps, one concrete closing step, no preamble or closers. Invoked with `/i-have-adhd` and stays on until "stop adhd mode". No built-in covers this; the Concise output style only shortens, it does not reorder around the next action.
 
-It ships `disable-model-invocation: true` upstream and keeps it here, so it is opt-in per session. It overlaps the Concise output style and conflicts with the global rule that every turn ends with `Blocked on me` / `Changed` / `Found`; the skill's own "a rule fights the harness" clause lets the harness win.
+It ships `disable-model-invocation: true` upstream and keeps it here, so it is opt-in per session. It overlaps the Concise output style and can conflict with the global closing headings `Blocked on me` / `Changed` / `Found`; the skill's own "a rule fights the harness" clause lets the harness win.
+
+### `unslop` (from `heydamir/unslop`)
+
+Removes generic AI styling (purple gradients, glows, emoji labels, uneven spacing) from an existing screen in a fixed order of passes. `design-renewal` covers reference-led redesigns instead.
+
+The local copy changes two things. The description is cut to a short trigger that asks for an explicit redesign or polish request, to narrow when the skill activates. The story-video procedure moved from `SKILL.md` to `references/story.md`, read only when the user asks for a video, and step 8 links there.
 
 ## Plugins
 

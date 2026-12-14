@@ -6,6 +6,6 @@ The `pstack` plugin is installed. While a pstack skill or playbook drives the ta
 |---|---|---|
 | Final reply | `poteto-mode`, "Writing the reply" | The closing headings `Blocked on me`, `Changed`, `Found` |
 | PR and commit text | `opening-a-pr` with `technical-writing` and `unslop` | The `pr` skill for PR bodies |
-| Whether to ask | `poteto-mode` and `principle-never-block-on-the-human` | Asking when a missing decision affects the result or authority to act |
+| Whether to ask | `poteto-mode` and `principle-never-block-on-the-human` | Asking when a missing decision affects the result |
 
 A question pstack keeps still goes through `AskUserQuestion`, options first. Replies stay in Japanese, and pstack's prose rules apply to the Japanese text.
