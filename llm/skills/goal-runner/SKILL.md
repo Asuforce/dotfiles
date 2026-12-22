@@ -1,6 +1,6 @@
 ---
 name: goal-runner
-description: Pursue a goal that spans many days in one long session, with subagents doing the work and a dated wiki as memory.
+description: Pursue a goal that spans many days in one long session, delegating large separable work to subagents, with a dated wiki as memory.
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Use the goal’s agreed scope and stop condition. If delegation is unavailable, perform the same slices locally and verify each result. The following role split applies when delegation is available and permitted.
 
-The main chat owns one long-running goal. It decides, talks to the user and keeps the wiki; subagents do the reading, running and writing. Each task ends with the task done and, where one exists, a change that makes the next task cheaper.
+The main chat owns one long-running goal. It decides, talks to the user and keeps the wiki; subagents take the large, separable pieces of reading, running and writing. Each task ends with the task done and, where one exists, a change that makes the next task cheaper.
 
 ```text
 user ─▶ main chat ── brief (goal, scope, limits, output) ──▶ subagent (fresh, background)
@@ -41,7 +41,7 @@ When reviewing the wiki, check for pages that contradict each other, pages nothi
 
 ## Subagents
 
-- Investigation, tool building and multi-command reading go to background subagents. The main chat keeps decisions, replies and the wiki, and does only independent work while they run.
+- Delegate a piece when it is sizeable and independent, such as a wide investigation or a tool build that takes many commands, and start independent pieces together in the background. Work you can finish in a handful of tool calls, including checking a hand-back, stays in the main chat, because each subagent has to rebuild its context and its report has to be read. The main chat keeps decisions, replies and the wiki, and does only independent work while subagents run.
 - Every brief states the goal, the files or systems in scope, the output wanted, and the standing limits, because a subagent starts with none of the main chat's instructions: which tools to use or avoid, what is frozen, what it may not do (merge, apply, post, delete). Point at wiki pages and commits instead of retelling them.
 - A long probe inside a subagent runs in the foreground with a `timeout` and a poll interval. A subagent's own background job does not wake it again.
 - A hand-back is a claim. Before reporting a write it claims (a ticket, a page, a PR body), read the object back and compare. Before attributing a change to someone, check the record's history yourself.

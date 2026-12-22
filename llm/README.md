@@ -1,6 +1,6 @@
 # llm/
 
-Claude Code and Codex configuration for this repository, installed by `scripts/llm.sh`. See the root `CLAUDE.md` for the pointers into this directory; this file carries the reasoning behind them.
+Claude Code and Codex configuration for this repository, installed by `scripts/llm.sh`. See the root `AGENTS.md` for the pointers into this directory; this file carries the reasoning behind them.
 
 ## Third-party plugins and skills
 
@@ -109,7 +109,7 @@ Four skills cover what the AutoHarness and env plugins and the `chief-of-staff`,
 ```text
 skill-retro   session lessons ─▶ ~/.claude/skills   SessionEnd hook (headless claude -p) + /skill-retro
 secret-env    secret ─▶ .env.local, never printed   scripts/envfile.sh: pull, set, check, list, unset, run
-goal-runner   one long goal, subagents do the work  wiki: index.md, log.md, dated pages
+goal-runner   one long goal, big pieces delegated   wiki: index.md, log.md, dated pages
 bunsho        Japanese prose: write, rewrite, read  scripts/bunsho_lint.py: check, diff
 ```
 
@@ -272,7 +272,7 @@ Codex
 - 蒸留はセッションを動かしたほうの CLI で行い、見つからなければもう一方を使う。Codex のモデルは `CTXDB_CODEX_MODEL` で変えられる。`codex exec` は tab-title フックと同じく、一時ディレクトリでユーザー設定・hook・プラグイン・シェルツールを切って起動する。
 - Codex の `SessionEnd` は、閉じたときに加えて30分放置したときにも走る。再開したセッションは記録済みの turns 全体を蒸留し直して置き換える。turns は30日で消す。
 - メモはリポジトリ単位で持つ（`git rev-parse --git-common-dir`）。同じリポジトリの worktree 同士は同じメモを共有する。
-- ユーザーの発言が3回未満のセッションと、`claude -p` や SDK で起動したセッション（transcript の `entrypoint` が `sdk-*`）は蒸留しない。後者は autoharness などのプラグインが裏で起動するもので、対話の記録ではないため。同じ理由で、後者にはメモを注入しない（`CLAUDE_CODE_ENTRYPOINT` か transcript の `entrypoint` で見分ける）。
+- ユーザーの発言が3回未満のセッションと、`claude -p` や SDK で起動したセッション（transcript の `entrypoint` が `sdk-*`）は蒸留しない。後者はプラグインやスクリプトが裏で起動するもので、対話の記録ではないため。同じ理由で、後者にはメモを注入しない（`CLAUDE_CODE_ENTRYPOINT` か transcript の `entrypoint` で見分ける）。
 - Claude Code のセッションは、蒸留済みの行数を `distilled` テーブルに持ち、再開後の `SessionEnd` では続きの行だけを8万字ずつ区切って蒸留し、メモを足していく。末尾8万字だけを蒸留し直して置き換えると、長いセッションの前半のメモが消えるため。続きのユーザー発言が3回未満なら次の機会に回す。モデルが失敗した区切りは記録を進めない。
 - `<task-notification>` などを除いて空になるプロンプトと、別エージェントからのメッセージ（`Another Claude session sent a message`）には注入しない。ユーザーの依頼ではないため。
 - 採点は、一致した語の長さ（上限8）に IDF を掛けた値の合計で行う。全メモの8%を超えるメモに出てくる語（commit、make llm など）は、どのメモを指すかの手がかりにならないので点を入れない。合計が `PROMPT_MIN_SCORE` 以上のメモだけを注入する。trigram は2文字の語に一致しないので、2文字の語は `LIKE` で探す。

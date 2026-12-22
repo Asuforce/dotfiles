@@ -1,25 +1,32 @@
 # AGENTS.md
 
+Personal dotfiles for macOS and an omarchy (Arch Linux) machine. `make help` lists the entry points.
+
+```text
+config/          app and shell config    ──scripts/link.sh──▶ ~/.config, ~
+llm/             agent config            ──scripts/llm.sh───▶ ~/.claude, ~/.codex, ~/.gemini/config
+  AGENTS.md      instructions for every project, not for this repository
+  skills/        reusable instructions
+  hooks/         Claude Code and Codex hooks
+  README.md      why each piece under llm/ exists
+```
+
 ## Workflow
 
-Only the owner uses this repository, so changes go straight to `main`: commit there, without a feature branch or a pull request. This replaces the global rule to open a PR.
+Only the owner uses this repository, so commit to `main` directly, without a feature branch or a pull request. This replaces the global rule to open a PR.
 
-## Architecture
+## Editing
 
-This repository manages macOS dotfiles via symlinks. The `config/` directory holds the source-of-truth config files; `scripts/link.sh` creates symlinks from there to the appropriate locations. See `Makefile` for available commands.
+- Most files are symlinked into place, so an edit is live as soon as it is saved, before any commit. `llm/AGENTS.md` and the skills and hooks under `llm/` affect every project on the machine.
+- `config/git/.gitconfig`, `config/git/.gitconfig-work`, `config/zsh/zshrc.work` and `config/ssh/config` are copied or generated instead, so that each machine can differ. Changing them here does not change a machine that already has them, except the SSH config on Linux, which `make link` regenerates.
+- Scripts branch on `uname -s`. On macOS an existing file is never replaced by a link; on Linux omarchy seeds some files first, and `scripts/link.sh` decides per app whether to replace, edit or keep them.
+- Scripts must be safe to re-run and must work in macOS's bash 3.2.
+- The marker `~/.config/dotfiles/personal` alone decides what is personal-only, in both the `Brewfile` and `scripts/llm.sh`. Do not detect how a machine is managed. Give a new third-party plugin `personal` in the third column of `llm/plugins.tsv`.
+- Put reusable instructions in `llm/skills/`, not in commands. `llm/skills/herdr/` and the skills symlinked there are generated or pinned upstream copies; do not edit them in place.
+- When behavior under `llm/` changes, update `llm/README.md` in the same commit.
 
-### Key notes
+## Checks
 
-- The repo also targets an omarchy (Arch Linux) machine, branching on `uname -s` in the `Makefile` and `scripts/`. There omarchy owns packages, the login shell and several config files, so a path omarchy seeded first is either replaced by the repo's file (omarchy's copy is deleted, except `~/.ssh/config`, kept as `config.omarchy.bak`) or left alone, per app.
-- On Linux, `config/packages/linux.txt` is the package list (the `Brewfile`'s counterpart) and `scripts/pkg.sh` feeds it to `omarchy pkg add`; the AUR is not used, and HackGen is fetched from its upstream release instead. The repo's git config, Ghostty config, starship config and generated `~/.ssh/config` replace omarchy's; herdr stays omarchy's, except that `[keys]` in herdr's file is cut down to the prefix so the bindings match the mac's. mise owns `~/.config/mise/config.toml` on both OSes, and `scripts/runtime.sh` adds runtimes with `mise use -g` instead of linking a file.
-- All scripts use `set -euo pipefail` and are idempotent: they check for file/directory existence before creating links/dirs, so re-running them will not overwrite existing configurations.
-- `config/git/.gitconfig`, `config/git/.gitconfig-work`, SSH config, and the work-specific zsh config (`~/.zshrc.work`, not git-managed) are copied rather than symlinked to allow local modification.
-- Terminal multiplexing (panes, tabs, workspaces, copy mode) is owned by herdr, not by the terminal emulator. `config/ghostty/config.ghostty` deliberately binds no leader key and no pane/tab keys; herdr holds the prefix `ctrl+g` (`config/herdr/config.toml`). Do not re-add pane or tab bindings to the terminal config; they would shadow herdr's prefix.
-- Ghostty is the terminal herdr runs on. herdr vendors Ghostty's VT engine for pane emulation, and Ghostty implements both protocols herdr depends on: the kitty keyboard protocol, and the kitty graphics virtual placeholders pane images are drawn with. Hammerspoon's Option+Space hotkey points at Ghostty.
-- Reusable agent instructions live in `llm/skills/` only; there is no `llm/commands/` and no `~/.claude/commands` link. See `llm/README.md` for the skill-vs-command criterion and the current roster.
-- Skills taken from upstream repos are pinned in `llm/upstream-skills.tsv` to the commit each has been reviewed through. One with local changes (`show-me`, `unslop`) is committed under `llm/skills/`; any other is cloned into the ghq root, checked out at the pin by `scripts/llm.sh`, and symlinked into `llm/skills/` (git-ignored). `scripts/llm.sh` prints (but does not apply) a compare URL when upstream moves past a pin. See `llm/README.md` for each skill and what the local copies change.
-- Delegation goes through pstack; herdr is used only when asked for. `scripts/llm.sh` generates the herdr skill, installs herdr's Claude Code integration, and registers the related `SessionStart`/`PreToolUse` hooks (`llm/hooks/`); see its comments for the mechanics. Each hook fails open — does nothing — when it can't decide, rather than erroring.
-- `scripts/llm.sh` also installs the plugins listed in `llm/plugins.tsv` (a few mods, You should know, pstack, Impeccable, Codex, mattpocock-skills, and kstack; AutoHarness and env rows are marked `removed`) at scope `user` rather than vendoring them; see `llm/README.md`, which also covers `llm/pstack-priority.md`, the rules file that puts pstack's rules above this file's.
-- `config/herdr/config.toml` keeps hand-written entries limited to intentional deviations from `herdr --default-config`, so version upgrades do not turn it into a full-file diff. herdr also writes to that file itself when settings change through its UI, so machine-written keys appearing in the diff are expected rather than a mistake.
-- The `Brewfile` is Ruby evaluated by `brew bundle`, so entries can be gated: a `personal` boolean at the top of the file tests for `~/.config/dotfiles/personal` (an empty, untracked marker created by `make personal`), and entries carrying `if personal` are installed only where it exists. This keeps the package list itself tracked and alphabetical while letting one checkout serve machines that install their own applications and machines where those applications are provisioned outside Homebrew. The marker's presence is the only discriminator by design: do not add logic that detects how a machine is managed, and do not move gated entries into an untracked overlay file. `brew bundle` is invoked without `--cleanup`, so a gated-off entry is skipped rather than uninstalled. Verify a change with `brew bundle list --all`, which unlike bare `brew bundle list` includes casks. The marker path is hardcoded under `$HOME` rather than `$XDG_CONFIG_HOME` because `brew bundle` scrubs the environment before evaluating the `Brewfile` (`HOME` survives, `XDG_CONFIG_HOME` arrives as `nil`), so the writing and reading sides must agree on a fixed path; `make personal` is kept out of `make all` so that a machine never opts itself in.
-- `scripts/llm.sh` reads the same marker: `llm/plugins.tsv` rows marked `personal`, every skill in `llm/upstream-skills.tsv`, and the pstack rules files are installed only while the marker exists; without it `make llm` uninstalls or unlinks them (only links pointing into this repo). A new third-party plugin gets `personal` in its third column. See `llm/README.md`.
+- `make test` only checks that files exist. For a shell script, run `bash -n <file>`.
+- Codex title hook and `scripts/codex-config.py`: `python3 -B -m unittest scripts/tests/test_codex_title.py`
+- `Brewfile`: `brew bundle list --all`, since plain `list` leaves out casks.
