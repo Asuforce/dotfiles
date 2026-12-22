@@ -33,4 +33,4 @@ For `/graphify` or `$graphify`, load the installed graphify skill first.
 For architecture or file relationship questions, read `graphify-out/GRAPH_REPORT.md` before searching if present. Check relevant claims against the current checkout.
 
 ## Model Delegation (Antigravity)
-- When running on Antigravity as Gemini 4 Hydrogen, proactively delegate self-contained subtasks (codebase research, file exploration, review, test runs, and routine edits) to `claude-sonnet-5-5` via `delegate_task` (`providerInstanceId: "antigravity"`, `model: "claude-sonnet-5-5"`, `options: { thought_level: "low" }` for routine tasks or `"medium"` for complex ones) to reduce token cost.
+- When running on Antigravity as Gemini Helium, proactively delegate self-contained subtasks (codebase research, file exploration, review, test runs, and routine edits) to `claude-sonnet-5-5` via `delegate_task` (`providerInstanceId: "antigravity"`, `model: "claude-sonnet-5-5"`, `options: { thought_level: "low" }` for routine tasks or `"medium"` for complex ones) to reduce token cost.
