@@ -53,7 +53,9 @@ echo "${model} ▸ ${ws_name} ⎇ ${branch}"
 # --- line 2: context forecast and cache countdown ---
 if ((ctx_window > 0)); then
   if [[ -n "$ctx_pct" ]]; then pct=${ctx_pct%.*}; else pct=$((ctx_tokens * 100 / ctx_window)); fi
-  if ((pct < 25)); then f_icon='☀' f_word='Clear' f_color=yellow
+  # 1M windows turn cloudy at 15% (~150k tokens): compacting near 200k is cheaper than near 250k+
+  clear_max=25; ((ctx_window >= 500000)) && clear_max=15
+  if ((pct < clear_max)); then f_icon='☀' f_word='Clear' f_color=yellow
   elif ((pct < 50)); then f_icon='☁' f_word='Cloudy' f_color=cyan
   elif ((pct < 75)); then f_icon='☂' f_word='Showers' f_color=blue
   elif ((pct < 90)); then f_icon='☇' f_word='Storm' f_color=magenta
