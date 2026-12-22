@@ -10,7 +10,6 @@ Claude Code and Codex configuration for this repository, installed by `scripts/l
                                    marker              no marker
 plugins.tsv rows marked personal   install / update    uninstall (--keep-data)
 upstream-skills.tsv skills         clone, link         unlink from ~/.claude/skills
-pstack-priority.md, pstack-codex.md  link              unlink
 skillOverrides code-review = off   set                 removed, so the bundled one shows
 own skills, hooks, builtin plugins link / enable       link / enable
 ```
@@ -21,13 +20,13 @@ Only links that point into this repository are removed. Skills AutoHarness wrote
 
 Reusable agent instructions live in `llm/skills/<name>/SKILL.md` only — there is no `llm/commands/` and no `~/.claude/commands` link. Slash commands and skills overlap in what they can express, but a skill carries a `description` that lets the model reach for it unprompted, so keeping both meant maintaining two mechanisms for one job.
 
-`apply-review`, `create-pr`, and `create-repo` moved over from commands and have since been dropped. `create-pr` gave way to pstack's `opening-a-pr`; `apply-review` and `create-repo` went unused in four weeks of session logs, since `code-review` and a plain request to `gh repo create` cover the same ground. Everything else was dropped once Claude Code shipped a built-in that already covered it — the standing test for whether a skill still belongs here:
+`apply-review`, `create-pr`, and `create-repo` moved over from commands and have since been dropped. `create-pr` gave way to the `pr` skill in `mattpocock-skills`; `apply-review` and `create-repo` went unused in four weeks of session logs, since `code-review` and a plain request to `gh repo create` cover the same ground. Everything else was dropped once Claude Code shipped a built-in that already covered it — the standing test for whether a skill still belongs here:
 
 - `review-pr` — `mattpocock-skills`' `code-review` reviews a branch or PR (the bundled `code-review` it first gave way to is now hidden).
 - `guide` — plan mode explores read-only and presents options for approval, with the `Plan` and `feature-dev:code-architect` agents for the same job in a subagent.
 - `empirical-prompt-tuning` — `claude plugin eval` runs eval cases with LLM graders, repeated runs, and a no-plugin ablation arm, and resolves a `~/.claude/skills/<name>` directory as a target.
 - `find-skills` — `/plugin` and `claude plugin install` discover and install skills without the separate `npx skills` ecosystem it assumed.
-- `autopilot`, then `asuforce-mode` — a hand-rolled copy of pstack's autonomous run (grill, then work through to merge on personal repos only), replaced by the pstack plugin's `poteto-mode` itself.
+- `autopilot`, then `asuforce-mode` — a hand-rolled copy of pstack's autonomous run (grill, then work through to merge on personal repos only), replaced by the pstack plugin, which has since been removed as unused.
 
 Current roster, each with no built-in or plugin equivalent:
 
@@ -35,7 +34,7 @@ Current roster, each with no built-in or plugin equivalent:
 - `claude-restart` restarts herdr panes still running an outdated Claude Code and resumes each session.
 - `design-renewal` and `design-score-loop` redesign a site from references and refine it until it passes an Awwwards-style score.
 - `skill-retro`, `secret-env`, `goal-runner` and `bunsho` are written here; see [Own workflow skills](#own-workflow-skills).
-- `show-me`, `i-have-adhd`, `emil-design-eng` and `unslop` come from upstream repositories, pinned to a reviewed commit; see [Upstream skills](#upstream-skills).
+- `show-me`, `i-have-adhd` and `emil-design-eng` come from upstream repositories, pinned to a reviewed commit; see [Upstream skills](#upstream-skills).
 
 Add new instructions as `llm/skills/<name>/SKILL.md`, and use `disable-model-invocation: true` for the side-effecting ones instead of reintroducing a command.
 
@@ -50,9 +49,8 @@ Add new instructions as `llm/skills/<name>/SKILL.md`, and use `disable-model-inv
 ```text
 依頼
 ├─ 参考サイトに合わせて改修   → design-renewal
-├─ 画面の採点                 → design-score-loop → 採点のみならここで終了
-│                                              └→ 改善も依頼されたら修正して再採点
-└─ UI の AI っぽさを取り除く  → unslop → 動画も必要な場合だけ references/story.md
+└─ 画面の採点                 → design-score-loop → 採点のみならここで終了
+                                               └→ 改善も依頼されたら修正して再採点
 ```
 
 `$before-compact`、`$claude-restart`、`$goal-runner` は明示して呼び出す。各スキルの `agents/openai.yaml` で Codex の自動起動を無効にし、Claude Code 用の `disable-model-invocation` も残す。
@@ -92,7 +90,7 @@ Impeccable は上流の CLI で Codex 用スキルを `~/.agents/skills/impeccab
 
 自動チェックのフックはプロジェクトごとに導入する。そのプロジェクトで `npx impeccable install --providers=codex --scope=project --yes` を実行し、Codex の `/hooks` で承認する。dotfiles のセットアップではプロジェクトのフックを追加しない。[上流の導入手順](https://github.com/pbakaus/impeccable#installation)を参照。
 
-ほかのプラグインは自動移植しない。pstack、mission-control、LSP などには別途 Codex 対応の確認が必要。token-weather のキャッシュ表示も標準ステータス行では再現しない。既存の herdr フックは保持し、タブ名には下記の Codex 専用フックを追加する。Claude のモデル別名も移植しない。
+ほかのプラグインは自動移植しない。mission-control、LSP などには別途 Codex 対応の確認が必要。token-weather のキャッシュ表示も標準ステータス行では再現しない。既存の herdr フックは保持し、タブ名には下記の Codex 専用フックを追加する。Claude のモデル別名も移植しない。
 
 設定形式と自動レビューは [OpenAI の設定リファレンス](https://learn.chatgpt.com/docs/config-file/config-reference)、用途別ファイルは [プロファイルの仕様](https://learn.chatgpt.com/docs/config-file/config-advanced) に従う。Codex CLI 0.164.0 で検証。
 
@@ -124,7 +122,7 @@ bunsho        Japanese prose: write, rewrite, read  scripts/bunsho_lint.py: chec
 
 ```text
 llm/upstream-skills.tsv
-├─ local changes  → committed under llm/skills/<name>/               show-me, unslop
+├─ local changes  → committed under llm/skills/<name>/               show-me
 └─ none           → make llm clones into $(ghq root)/github.com/<repo>,
                     checks out the pinned commit, and links           i-have-adhd,
                     llm/skills/<name> -> <clone>/<path> (git-ignored)  emil-design-eng
@@ -153,12 +151,6 @@ Shapes responses for a reader with ADHD: next action first, numbered steps, one 
 
 It ships `disable-model-invocation: true` upstream and keeps it here, so it is opt-in per session. It overlaps the Concise output style and can conflict with the global closing headings `Blocked on me` / `Changed` / `Found`; the skill's own "a rule fights the harness" clause lets the harness win.
 
-### `unslop` (from `heydamir/unslop`)
-
-Removes generic AI styling (purple gradients, glows, emoji labels, uneven spacing) from an existing screen in a fixed order of passes. `design-renewal` covers reference-led redesigns instead.
-
-The local copy changes two things. The description is cut to a short trigger that asks for an explicit redesign or polish request, to narrow when the skill activates. The story-video procedure moved from `SKILL.md` to `references/story.md`, read only when the user asks for a video, and step 8 links there.
-
 ## Plugins
 
 `llm/plugins.tsv` lists the plugins `scripts/llm.sh` installs, one `<marketplace source>\t<plugin id>[\t<conditions>]` per line, so a new machine gets the same set from `make llm`. The script refreshes every marketplace, adds each missing one and installs each missing plugin at scope `user` (`claude plugin marketplace list --json` / `claude plugin list --json`), and runs `claude plugin update` on the plugins already there. A failed refresh or update prints a line and the run continues. A source of `-` marks a plugin Claude Code ships itself, which is enabled through `enabledPlugins` instead and checked there, since `claude plugin list` does not show it. The optional third column is a comma-separated list of conditions. A `uname -s` name (`Linux`) limits the row to that OS, and other systems print a skip line. `personal` limits it to while the marker exists; without it an installed copy is uninstalled. `removed` uninstalls it everywhere, which is how a dropped plugin leaves machines that still have it; a row can go once every machine has run `make llm`. The columns are tab-separated and `read` collapses empty tab fields, so conditions share the one column instead of each getting their own.
@@ -169,14 +161,11 @@ llm/plugins.tsv
 ├─ hamzafer/claude-code-mods    token-weather, mission-control, usage-meter     personal
 ├─ davekiss/mods                env@davekiss                                    removed
 ├─ -                            cc-plugin-you-should-know@builtin
-├─ cursor/plugins               pstack@cursor-plugins                           personal
+├─ cursor/plugins               pstack@cursor-plugins                           removed
 ├─ pbakaus/impeccable           impeccable@impeccable                           personal
 ├─ openai/codex-plugin-cc       codex@openai-codex                              personal
 ├─ mattpocock/skills            mattpocock-skills@mattpocock                    personal
 └─ degwinthegreat/skills        kstack@kstack                                   personal
-
-llm/pstack-priority.md ──link──▶ ~/.claude/rules/pstack-priority.md   (marker only)
-llm/pstack-codex.md ────link──▶ ~/.claude/rules/pstack-codex.md      (marker only)
 ```
 
 They are plugin-installed rather than pinned like the skills above, because each ships hooks, an MCP server or a backend that a skill-only copy under `llm/skills/` would not run; `mattpocock-skills` is skills only, but its 27 skills call each other and are taken as a set; `kstack` is skills only too and is taken whole for the same reason. They update through the plugin system, so none has an entry in `llm/upstream-skills.tsv`. A version bump takes `make llm`, then a restart. `cloudflare@cloudflare` is installed by hand on this machine and is not in the list.
@@ -186,9 +175,10 @@ They are plugin-installed rather than pinned like the skills above, because each
 - `usage-meter` shows the 5-hour and 7-day plan usage.
 - `mission-control` opens `/mission`, a live tree of agents and tool calls. Its code-map view needs macOS and Chrome, so only the agent view applies on Linux. It makes one small model call per change to summarise it.
 - `cc-plugin-you-should-know` runs a side agent that flags what the user or Claude may have missed.
-- `pstack` is Cursor's own plugin, from `cursor/plugins`: `poteto-mode` routes work to playbooks and skills. The package ships no hooks, so nothing starts it by itself; it runs only when invoked. pstack's skills defer to `CLAUDE.md` on conflicts. This setup wants the reverse, so `llm/pstack-priority.md` is linked into `~/.claude/rules/` and names the three points where pstack's rule replaces `CLAUDE.md`'s: the closing headings, PR and commit text, and whether to ask. It is not under `llm/skills/`, so it is not linked as a skill. Model choices per role live in the untracked `~/.claude/pstack-models.md`. That file can only name Claude models, so `llm/pstack-codex.md` is linked next to the priority rules to route the coding roles to `codex:codex-rescue` (from `openai/codex-plugin-cc`) and to pin Codex's model and effort per task class for cost: `gpt-6.1-terra` at `low` by default (perf work included), `gpt-6-luna` for mechanical edits, `gpt-6.1-sol` at `high` only after a run fails verification.
+- `pstack` is `removed` because it went unused; its rules files (`pstack-priority.md`, `pstack-codex.md`) went with it, and `make llm` drops their old links.
+- `codex` lets Claude Code hand work to Codex (`codex:codex-rescue`, `/codex:review`).
 - `impeccable` is a single skill, `/impeccable <command>`, with 24 design commands (`critique`, `audit`, `polish`, `distill`, and so on) for improving a web UI, plus a detector of 61 AI-design tells. It ships `SessionStart`/`PostToolUse`/`Stop` hooks that check UI files after edits; they act per project, switched by `/impeccable hooks on|off`. Run `/impeccable init` once in a project to write `PRODUCT.md`.
-- `mattpocock-skills` is the 27 skills under `engineering/` and `productivity/` of `mattpocock/skills` (spec and ticket flows, TDD, `retro`, `pr`, `grill-me`, `grill-with-docs` and others). Run `/setup-matt-pocock-skills` once per repo. Its `pr` is the PR body template `llm/AGENTS.md` points at (`Summary`, `Evidence`, `Merge Danger`); pstack's `opening-a-pr` still wins while pstack drives the task. `pr`, `grill-me` and `grill-with-docs` lived under `llm/skills/` until the plugin replaced them; the local `grill-with-docs` PoC decision log support went with it. The plugin is Claude Code only here, so Codex no longer has these three. Its `code-review` (standards and spec, side by side) replaces the bundled one: `scripts/llm.sh` sets `skillOverrides["code-review"] = "off"`, which hides bundled and user skills but not plugin skills.
+- `mattpocock-skills` is the 27 skills under `engineering/` and `productivity/` of `mattpocock/skills` (spec and ticket flows, TDD, `retro`, `pr`, `grill-me`, `grill-with-docs` and others). Run `/setup-matt-pocock-skills` once per repo. Its `pr` is the PR body template `llm/AGENTS.md` points at (`Summary`, `Evidence`, `Merge Danger`). `pr`, `grill-me` and `grill-with-docs` lived under `llm/skills/` until the plugin replaced them; the local `grill-with-docs` PoC decision log support went with it. The plugin is Claude Code only here, so Codex no longer has these three. Its `code-review` (standards and spec, side by side) replaces the bundled one: `scripts/llm.sh` sets `skillOverrides["code-review"] = "off"`, which hides bundled and user skills but not plugin skills.
 - `kstack` is the five skills of `degwinthegreat/skills`. Its `intent-skill` (`/kstack:intent-skill`) creates, fixes and restructures skills: it stops at a spec drafted from one real example, picks 3 to 5 references from the agent-taxonomy catalog (https://agent-taxonomy.kawaida-dev.com/llms.txt), and turns each observed failure into an eval case. It is manual-only (`disable-model-invocation`). Its evals stay upstream in `evals/`, and a per-user `local.md` beside the skill would be replaced on each update, since the plugin lives in the plugin cache.
 
 ## graphify

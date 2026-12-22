@@ -39,9 +39,9 @@ readonly CLAUDE_CONFIG_DIR="$HOME/.claude"
 
 readonly DOTFILES_LLM="$REPO_DIR/llm"
 
-# Third-party plugins, upstream skills and the pstack rules are installed only
-# while the `make personal` marker exists, the one the Brewfile reads. Without
-# it they are skipped, and whatever an earlier run installed is removed.
+# Third-party plugins and upstream skills are installed only while the `make
+# personal` marker exists, the one the Brewfile reads. Without it they are
+# skipped, and whatever an earlier run installed is removed.
 if [ -e "$HOME/.config/dotfiles/personal" ]; then
   readonly PERSONAL=1
 else
@@ -386,26 +386,13 @@ else
     || rm -f "$settings_tmp"
 fi
 
-# pstack's own session hook defers to CLAUDE.md, so the precedence has to be
-# written on the user's side.
-if [ "$PERSONAL" = 1 ]; then
-  printf "Linking pstack priority rules...\n"
-  mkdir -p "$CLAUDE_CONFIG_DIR/rules"
-fi
+# The pstack rules files are gone; drop the links an earlier run made.
 for rule in pstack-priority pstack-codex; do
   rule_dest="$CLAUDE_CONFIG_DIR/rules/$rule.md"
-  if [ "$PERSONAL" != 1 ]; then
-    if [ -L "$rule_dest" ] && [ "$(readlink "$rule_dest")" = "$DOTFILES_LLM/$rule.md" ]; then
-      rm "$rule_dest"
-      printf "Unlinked %s rules.\n" "$rule"
-    fi
-    continue
+  if [ -L "$rule_dest" ] && [ "$(readlink "$rule_dest")" = "$DOTFILES_LLM/$rule.md" ]; then
+    rm "$rule_dest"
+    printf "Unlinked %s rules.\n" "$rule"
   fi
-  if [ -L "$rule_dest" ] && [ ! -e "$rule_dest" ]; then
-    rm -f "$rule_dest"
-  fi
-  [ ! -e "$rule_dest" ] && [ ! -L "$rule_dest" ] \
-    && ln -s "$DOTFILES_LLM/$rule.md" "$rule_dest"
 done
 
 # Plugin-installed rather than pinned like the upstream skills: each ships
