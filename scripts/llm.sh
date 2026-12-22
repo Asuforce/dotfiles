@@ -245,6 +245,28 @@ else
   done
 fi
 
+# memory-lint lists auto-memory files that look ready for cleanup at session
+# start; before-compact reviews them. It never edits or deletes anything.
+printf "Linking memory-lint hook...\n"
+readonly MEMORY_LINT_HOOK="$CLAUDE_CONFIG_DIR/hooks/memory-lint.py"
+[ ! -e "$MEMORY_LINT_HOOK" ] && [ ! -L "$MEMORY_LINT_HOOK" ] \
+  && ln -s "$DOTFILES_LLM/hooks/memory-lint.py" "$MEMORY_LINT_HOOK"
+readonly MEMORY_LINT_COMMAND='python3 "$HOME/.claude/hooks/memory-lint.py" 2>/dev/null || true'
+if ! command -v jq >/dev/null 2>&1; then
+  printf "jq not found; skipping memory-lint hook registration.\n"
+elif ! jq -e --arg cmd "$MEMORY_LINT_COMMAND" \
+    '[(.hooks.SessionStart // [])[].hooks[]?.command] | index($cmd)' \
+    "$CLAUDE_SETTINGS_FILE" >/dev/null 2>&1; then
+  printf "Registering memory-lint hook on SessionStart...\n"
+  settings_tmp="$(mktemp)"
+  jq --arg cmd "$MEMORY_LINT_COMMAND" \
+    '.hooks.SessionStart = ((.hooks.SessionStart // []) + [{
+       hooks: [{ type: "command", command: $cmd, timeout: 10 }]
+     }])' "$CLAUDE_SETTINGS_FILE" >"$settings_tmp" \
+    && mv -f "$settings_tmp" "$CLAUDE_SETTINGS_FILE" \
+    || rm -f "$settings_tmp"
+fi
+
 # skill-retro turns a finished session's lessons into skills under
 # ~/.claude/skills: SessionEnd detaches a headless `claude -p` (billed per
 # session) that follows llm/skills/skill-retro/SKILL.md. SKILL_RETRO=0 in the

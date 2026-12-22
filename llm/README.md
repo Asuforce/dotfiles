@@ -276,6 +276,15 @@ Codex
 - todo は作成から14日を過ぎると注入しない。蒸留の指示でも、ログの中で片付いた作業や push の状況は todo にしない。
 - 手で引くときは `python3 ~/.claude/hooks/ctxdb.py search <語> [--all]`、`recent [n]` を使う。過去のセッションは `backfill` でまとめて取り込める（未登録のセッションだけ、4並列）。`distilled` に行数がないまま items を持つセッションは、次の蒸留で最初からやり直す。蒸留の失敗は `~/.local/state/ctxdb/distill.log` に出る。
 
+## memory-lint
+
+`llm/hooks/memory-lint.py` は `SessionStart` で auto-memory を調べ、整理の候補があるときだけ一覧を注入する。ファイルの編集や削除はしない。`before-compact` がこの候補を見直す。
+
+```text
+期限切れ（expires）・30日更新のない project・8KB 超・訂正が3行以上・索引のずれ
+  └▶ SessionStart に候補を表示 ─▶ before-compact で見直し、直す案を出す
+```
+
 ## Status line
 
 `llm/statusline.sh` is the Claude Code status line, in three lines:
