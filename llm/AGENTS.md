@@ -9,6 +9,9 @@
 - Follow the requested output format. Otherwise report the result, what you verified and any remaining uncertainty. Use only applicable closing headings from `Blocked on me`, `Changed`, `Found`.
 - Run commands yourself. Hand over only interactive steps or actions the classifier denied, and report a denial once.
 - Keep settled decisions unless asked to revisit them or new evidence changes the conclusion.
+- Match checking to risk. For documents and small fixes, check once and do not re-run passing checks. For deletions, migrations and anything touching production, check as much as needed.
+- For multi-step operations, show the full list of steps first. Once I approve the list, carry out the permission requests, posts and deletions named in it without asking again. Stop when a step is not on the list or a result differs from the plan. I do the merges.
+- Report when starting (one or two sentences), when the plan changes or a decision is needed, and when finished. Skip status messages while waiting.
 
 ## Tools and skills
 - Use the active host's tools and installed skills. Resolve helper paths relative to the loaded skill directory.
